@@ -401,6 +401,16 @@ kbd { display: inline-block; font: 600 11.5px var(--font-mono); color: var(--fg)
 .tcard .tsize .badge-new { color: var(--ice); }
 @media (max-width: 900px) { .chk-panel { width: 200px; } }
 @media (max-width: 640px), (hover: none) { #keysBtn { display: none; } }
+.text-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tp-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--raised); color: var(--muted); font-size: 11px; line-height: 1.2; text-align: center; transition: border-color .12s, color .12s, background .12s; }
+.tp-btn:hover { border-color: var(--ice-strong); color: var(--fg); background: var(--raised-2); }
+.tp-btn svg { width: 48px; height: 30px; }
+.tp-btn svg text { fill: currentColor; font: 600 9px var(--font-sans, sans-serif); }
+.tp-btn svg .g { fill: none; stroke: var(--ice); stroke-width: 1.2; stroke-dasharray: 2 2; opacity: .7; }
+.inline-edit { position: absolute; z-index: 6; width: 260px; display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: start; padding: 8px; background: #14171cf2; border: 1px solid var(--ice-strong); border-radius: var(--r-md); box-shadow: 0 10px 30px #0008; backdrop-filter: blur(6px); }
+.inline-edit textarea { resize: none; min-height: 34px; max-height: 120px; field-sizing: content; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 7px 9px; font-size: 14px; }
+.inline-edit textarea:focus { outline: none; border-color: var(--ice-strong); }
+.inline-edit .hint { grid-column: 1 / -1; margin: 0; font-size: 11px; }
 </style>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -449,6 +459,15 @@ kbd { display: inline-block; font: 600 11.5px var(--font-mono); color: var(--fg)
       <div class="divider"></div>
       <div class="sec-title">Text</div>
       <button class="btn" id="addTextBtn"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>Add text</button>
+      <div class="text-presets" id="textPresets">
+        <button class="tp-btn" type="button" data-tp="bottom"><svg viewBox="0 0 48 30"><path d="M6 6a18 18 0 0036 0" class="g"/><text x="24" y="25" text-anchor="middle">abc</text></svg>Along the bottom</button>
+        <button class="tp-btn" type="button" data-tp="top"><svg viewBox="0 0 48 30"><path d="M6 24a18 18 0 0136 0" class="g"/><text x="24" y="14" text-anchor="middle">abc</text></svg>Along the top</button>
+        <button class="tp-btn" type="button" data-tp="name"><svg viewBox="0 0 48 30"><text x="24" y="21" text-anchor="middle" style="font:italic 700 15px Georgia,serif">Ava</text></svg>Name</button>
+        <button class="tp-btn" type="button" data-tp="year"><svg viewBox="0 0 48 30"><text x="24" y="20" text-anchor="middle" style="font:700 12px monospace;letter-spacing:1px">YEAR</text></svg>Year</button>
+        <button class="tp-btn" type="button" data-tp="two"><svg viewBox="0 0 48 30"><text x="24" y="13" text-anchor="middle">Line one</text><text x="24" y="25" text-anchor="middle">Line two</text></svg>Two lines</button>
+        <button class="tp-btn" type="button" data-tp="big"><svg viewBox="0 0 48 30"><text x="24" y="23" text-anchor="middle" style="font:900 17px Impact,sans-serif">BIG</text></svg>Big title</button>
+      </div>
+      <p class="hint">Tip: double-click the piece to type anywhere. Double-click text to edit it right there.</p>
       <div class="divider"></div>
       <div class="sec-title">QR code</div>
       <div class="grid2"><button class="btn" id="addQrBtn" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>Link</button><button class="btn" id="addWifiBtn" type="button"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1"/></svg>Wi-Fi</button></div>
@@ -497,6 +516,7 @@ kbd { display: inline-block; font: 600 11.5px var(--font-mono); color: var(--fg)
         <div class="chk-legend"><span><i style="background:#ff5a5a"></i>Raised lines too thin</span><span><i style="background:#ffb03b"></i>Gaps that may fill in</span></div>
         <div class="hint" id="checkResult">Checking…</div>
       </div>
+      <div class="inline-edit" id="inlineEdit" hidden><textarea id="inlineText" rows="1" spellcheck="false" aria-label="Edit text"></textarea><button class="btn small primary" id="inlineDone" type="button">Done</button><div class="hint">Enter to finish · Shift+Enter for a new line</div></div>
       <div class="drop-hint" id="dropHint" hidden>Drop to add to your piece</div>
       <div class="busy" id="busy" hidden><span class="spin"></span><span id="busyText">Building 3D preview…</span></div>
     </div>
@@ -1041,7 +1061,7 @@ const LACore = (() => {
         files['Metadata/custom_gcode_per_layer.xml'] =
           '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id="1"/>\n' +
           o.pauses.map(pz => '<layer top_z="' + fmt(pz.z) + '" type="1" extruder="1" color="' + (pz.color || '#FFFFFF').toUpperCase() + '" extra="" gcode="M400 U1"/>\n').join('') +
-          '<mode value="SingleExtruder"/>\n</plate>\n</custom_gcodes_per_layer>\n';
+          '<mode value="' + (o.pauseMode || 'SingleExtruder') + '"/>\n</plate>\n</custom_gcodes_per_layer>\n';
       }
     }
     if (o.thumbnail) files['Metadata/plate_1.png'] = o.thumbnail;
@@ -2059,7 +2079,7 @@ const pieceName = (t) => { const one = famOf(t).one; return t.contour ? 'Custom 
 function elDefaults(e) {
   const base = { id: uid(), x: 0, y: 0, rot: 0, cut: false, tone: 1, pc: 1, hidden: false, locked: false, flip: false, flipV: false, effect: 'none', effectW: 0.8, effectGap: 0.8 };
   const per = {
-    text: { text: 'Your Text', font: 'Fredoka', size: 10, spacing: 0.02, curve: 0, thicken: 0, align: 'center', lineH: 1.12, batch: false },
+    text: { text: 'Your Text', font: 'Fredoka', size: 10, spacing: 0.02, curve: 0, thicken: 0, align: 'center', lineH: 1.12, batch: false, edge: null, edgeAng: 0, edgeGap: 1, arcR: 0, edgeC: null },
     shape: { shape: 'star', w: 20, h: 20 },
     image: { mode: 'stencil', raiseDark: true, threshold: 0.5, smooth: 0.6, bp: 0, wp: 1, mid: 0, sharpen: 0.3, detail: 0.4, invert: false, perceptual: true, flip: false, mask: 'none', frame: 0, w: 40, sat: 0.15, clean: 2 },
     pattern: { pattern: 'stripes', size: 5, thick: 0.45, tone: 0.5 },
@@ -2074,8 +2094,9 @@ function defaultState() {
     baseMM: 2.0, whiteMM: 0.96, margin: 1.0, rim: 1.6, rimStyle: 'solid', rimTone: 1,
     colors: { base: '#161616', top: '#f4f4ef', td: 5 },
     accent: { on: false, color: '#c62828', td: 2.5, layers: 3 },
-    magnet: { mode: 'none', d: 10, depth: 2, auto: false },
-    print: { preset: 'smart', first: 0.2, swap: 'ams', bed: 'bbl256', format: 'bambu', walls: 3, infill: 'auto', ironing: false, res: 'fine', speck: 0.2, copies: 1, copiesAuto: false, nozzle: 0.4, bedW: 300, bedH: 300 },
+    magnet: { mode: 'none', d: 10, depth: 2, auto: false, place: 'back' },
+    nfc: { on: false, size: '25', thick: 0.3, place: 'inside' },
+    print: { pngBg: 'studio', pngSize: 2400, preset: 'smart', first: 0.2, swap: 'ams', bed: 'bbl256', format: 'bambu', walls: 3, infill: 'auto', ironing: false, res: 'fine', speck: 0.2, copies: 1, copiesAuto: false, nozzle: 0.4, bedW: 300, bedH: 300 },
     batch: { on: false, names: '', mode: 'files' },
     designId: null,
     mode: 'layer', turn: false, scaleDesign: true,
@@ -2176,6 +2197,7 @@ function migrate(s) {
   out.colors = Object.assign({}, d.colors, s.colors || {});
   out.accent = Object.assign({}, d.accent, s.accent || {});
   out.magnet = Object.assign({}, d.magnet, s.magnet || {});
+  out.nfc = Object.assign({}, d.nfc, s.nfc || {});
   out.print = Object.assign({}, d.print, s.print || {});
   out.batch = Object.assign({}, d.batch, s.batch || {});
   out.full = Object.assign({}, d.full, s.full || {});
@@ -2222,7 +2244,33 @@ function analyzeImage(im) {
   for (let y = 0; y < h; y++) { bSum += lum[y * w] + lum[y * w + w - 1]; bN += 2; }
   return { raiseDark: hasAlpha ? (opN ? opSum / opN < 0.5 : true) : (bSum / bN > 0.5), photo: !hasAlpha && opN > 0 && mid / opN > 0.35 };
 }
-function stencilSource(im, raiseDark) { const n = im.w * im.h, s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = im.alpha[i] * (raiseDark ? 1 - im.lum[i] : im.lum[i]); return s; }
+function stencilSource(im, raiseDark, alpha) { alpha = alpha || im.alpha; const n = im.w * im.h, s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = alpha[i] * (raiseDark ? 1 - im.lum[i] : im.lum[i]); return s; }
+/* background removal: flood-fills from the image border through colors close to the border color */
+const bgCache = new Map();
+function imageAlpha(el) {
+  const im = IMG[el.img], tol = el.bgTol || 0; if (!im || tol <= 0) return im ? im.alpha : null;
+  const key = el.img + '|' + tol.toFixed(3); if (bgCache.has(key)) return bgCache.get(key);
+  const { w, h } = im, n = w * h, rgb = imageRGB(el.img), lab = new Float32Array(n * 3);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const L = rgb2lab(rgb[j], rgb[j + 1], rgb[j + 2]); lab[i * 3] = L[0]; lab[i * 3 + 1] = L[1]; lab[i * 3 + 2] = L[2]; }
+  const border = []; for (let x = 0; x < w; x++) border.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) border.push(y * w, y * w + w - 1);
+  const solid = border.filter(i => im.alpha[i] >= 0.5);
+  if (!solid.length) { bgCache.set(key, im.alpha); return im.alpha; } // already transparent around the edges
+  const med = [0, 1, 2].map(c => { const v = solid.map(i => lab[i * 3 + c]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  const lim = tol * 60, near = (i) => im.alpha[i] < 0.5 || Math.hypot(lab[i * 3] - med[0], lab[i * 3 + 1] - med[1], lab[i * 3 + 2] - med[2]) < lim;
+  const bg = new Uint8Array(n), q = new Int32Array(n); let qh = 0, qt = 0;
+  border.forEach(i => { if (!bg[i] && near(i)) { bg[i] = 1; q[qt++] = i; } });
+  while (qh < qt) { const i = q[qh++], x = i % w; const nb = [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]; for (const j of nb) if (j >= 0 && j < n && !bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+  const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = bg[i] ? 0 : im.alpha[i];
+  LACore.blur(a, w, h, Math.max(0.6, Math.max(w, h) / 900));
+  if (bgCache.size > 12) bgCache.clear();
+  bgCache.set(key, a); return a;
+}
+function autoLevels(el) {
+  const im = IMG[el.img], a = imageAlpha(el), v = [];
+  for (let i = 0; i < im.lum.length; i += 3) if (a[i] > 0.5) v.push(el.invert ? 1 - im.lum[i] : im.lum[i]);
+  if (!v.length) return; v.sort((x, y) => x - y);
+  el.bp = r2(clamp(v[Math.floor(v.length * 0.01)], 0, 0.85)); el.wp = r2(clamp(v[Math.floor(v.length * 0.99)], el.bp + 0.08, 1)); el.mid = 0;
+}
 function otsu(s) {
   const hist = new Float64Array(64); for (let i = 0; i < s.length; i++) hist[Math.min(63, (s[i] * 64) | 0)]++;
   let total = s.length, sum = 0; for (let i = 0; i < 64; i++) sum += i * hist[i];
@@ -2256,28 +2304,37 @@ const procCache = new Map();
 function processedImage(el, plan) {
   const im = IMG[el.img]; if (!im) return null;
   const photo = el.mode === 'photo';
-  const sig = JSON.stringify([el.img, el.mode, el.raiseDark, el.threshold, el.smooth, el.bp, el.wp, el.mid, el.sharpen, el.detail, el.invert, el.perceptual, photo ? [plan.nW, plan.lw, plan.tau] : 0]);
+  const sig = JSON.stringify([el.img, el.mode, el.raiseDark, el.threshold, el.smooth, el.bp, el.wp, el.mid, el.sharpen, el.detail, el.invert, el.perceptual, el.bgTol || 0, el.local || 0, el.grow ? [el.grow, Math.round(el.w)] : 0, photo ? [plan.nW, plan.lw, plan.tau] : 0]);
   const c = procCache.get(el.id);
   if (c && c.sig === sig) return c.canvas;
   const { w, h } = im, n = w * h;
-  let s;
+  let s; const alpha = imageAlpha(el);
   if (!photo) {
-    s = stencilSource(im, el.raiseDark);
+    s = stencilSource(im, el.raiseDark, alpha);
     const br = el.smooth * Math.max(w, h) / 700;
     if (br > 0.3) LACore.blur(s, w, h, br);
-    const thr = el.threshold, soft = 0.06;
-    for (let i = 0; i < n; i++) s[i] = clamp((s[i] - thr) / soft + 0.5, 0, 1);
+    const thr = el.threshold;
+    if (Math.abs(el.grow || 0) > 0.01) {
+      // thicker or thinner lines: signed distance from the traced edge, in source pixels
+      const b = new Uint8Array(n), nb = new Uint8Array(n); for (let i = 0; i < n; i++) { b[i] = s[i] >= thr ? 1 : 0; nb[i] = 1 - b[i]; }
+      const dIn = LACore.edt(b, w, h), dOut = LACore.edt(nb, w, h), g = el.grow * w / Math.max(1, el.w);
+      for (let i = 0; i < n; i++) { const sd = b[i] ? -(dIn[i] - 0.5) : (dOut[i] - 0.5); s[i] = clamp((g - sd) / 1.6 + 0.5, 0, 1); }
+    } else {
+      // a gentle ramp around the threshold keeps the edge position exact but lets it scale up smoothly instead of in pixel steps
+      const soft = 0.16; for (let i = 0; i < n; i++) s[i] = clamp((s[i] - thr) / soft + 0.5, 0, 1);
+    }
   } else {
     s = new Float32Array(n);
     for (let i = 0; i < n; i++) s[i] = el.invert ? 1 - im.lum[i] : im.lum[i];
     const nb = el.detail * Math.max(w, h) / 450;
     if (nb > 0.3) LACore.blur(s, w, h, nb);
+    if ((el.local || 0) > 0.01) { const b = Float32Array.from(s); LACore.blur(b, w, h, Math.max(4, Math.max(w, h) / 22)); for (let i = 0; i < n; i++) s[i] = s[i] + (s[i] - b[i]) * el.local * 1.3; }
     if (el.sharpen > 0.01) {
       const b = Float32Array.from(s); LACore.blur(b, w, h, Math.max(1.5, Math.max(w, h) / 260));
       for (let i = 0; i < n; i++) s[i] = s[i] + (s[i] - b[i]) * el.sharpen * 1.6;
     }
     const bp = Math.min(el.bp, el.wp - 0.02), span = Math.max(0.02, el.wp - bp), gam = Math.pow(2, -el.mid * 1.6);
-    for (let i = 0; i < n; i++) { let v = clamp((s[i] - bp) / span, 0, 1); v = Math.pow(v, gam); s[i] = v * (im.alpha[i] > 0.5 ? 1 : 0); }
+    for (let i = 0; i < n; i++) { let v = clamp((s[i] - bp) / span, 0, 1); v = Math.pow(v, gam); s[i] = v * (alpha[i] > 0.5 ? 1 : 0); }
     if (el.perceptual) {
       const Hmax = plan.whiteH, amax = 1 - Math.exp(-Hmax / plan.tau);
       for (let i = 0; i < n; i++) { const a = clamp(s[i], 0, 1) * amax; s[i] = clamp(-plan.tau * Math.log(1 - a) / Hmax, 0, 1); }
@@ -2290,11 +2347,11 @@ function processedImage(el, plan) {
   return cv;
 }
 const alphaCache = new Map();
-function alphaSilhouette(key) {
-  const c = alphaCache.get(key); if (c) return c;
-  const im = IMG[key]; const cv = mkCanvas(im.w, im.h), cx = cv.getContext('2d'), id = cx.createImageData(im.w, im.h), d = id.data;
-  for (let i = 0, j = 0; i < im.w * im.h; i++, j += 4) { const v = im.alpha[i] > 0.5 ? 255 : 0; d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255; }
-  cx.putImageData(id, 0, 0); alphaCache.set(key, cv); return cv;
+function alphaSilhouette(key, el) {
+  const tol = el && el.bgTol ? el.bgTol : 0, ck = key + '|' + tol.toFixed(3), c = alphaCache.get(ck); if (c) return c;
+  const im = IMG[key], a = el ? imageAlpha(el) : im.alpha; const cv = mkCanvas(im.w, im.h), cx = cv.getContext('2d'), id = cx.createImageData(im.w, im.h), d = id.data;
+  for (let i = 0, j = 0; i < im.w * im.h; i++, j += 4) { const v = a[i] > 0.5 ? 255 : 0; d[j] = d[j + 1] = d[j + 2] = v; d[j + 3] = 255; }
+  cx.putImageData(id, 0, 0); if (alphaCache.size > 30) alphaCache.clear(); alphaCache.set(ck, cv); return cv;
 }
 
 /* ---------------- canvas helpers ---------------- */
@@ -2371,7 +2428,8 @@ function fontsArrived() {
 const textCache = new Map();
 function textLayout(el) {
   ensureFont(el.font);
-  const key = JSON.stringify([el.text, el.font, el.spacing, el.curve, el.align, el.lineH]);
+  const onEdge = !!(el.edge && el.arcR > 0);
+  const key = JSON.stringify([el.text, el.font, el.spacing, el.curve, el.align, el.lineH, onEdge ? el.edge : 0, onEdge ? +(el.arcR * 100 / el.size).toFixed(2) : 0]);
   const c = textCache.get(key); if (c) return c;
   const f = fontByName(el.font); measureCtx.font = fontCSS(f);
   const sp = (el.spacing || 0) * 100, lineH = 100 * (el.lineH || 1.12);
@@ -2379,7 +2437,7 @@ function textLayout(el) {
   const add = (x0, y0, x1, y1) => { bb[0] = Math.min(bb[0], x0); bb[1] = Math.min(bb[1], y0); bb[2] = Math.max(bb[2], x1); bb[3] = Math.max(bb[3], y1); };
   const text = (el.text || '').replace(/\r/g, '');
   const asc = 40, desc = 40;
-  if (Math.abs(el.curve || 0) < 0.01) {
+  if (!onEdge && Math.abs(el.curve || 0) < 0.01) {
     const lines = text.split('\n'), total = lines.length * lineH;
     const widths = lines.map(ln => sp ? [...ln].reduce((a, ch) => a + measureCtx.measureText(ch).width, 0) + sp * Math.max(0, [...ln].length - 1) : measureCtx.measureText(ln).width);
     const maxW = Math.max(1, ...widths);
@@ -2393,7 +2451,7 @@ function textLayout(el) {
   } else {
     const ln = text.replace(/\n/g, ' '), chars = [...ln], ws = chars.map(ch => measureCtx.measureText(ch).width);
     const tw = ws.reduce((a, b) => a + b, 0) + sp * Math.max(0, chars.length - 1);
-    const span = Math.abs(el.curve) * Math.PI * 1.6, R = Math.max(30, tw / Math.max(span, 0.01)), up = el.curve > 0;
+    const span = Math.abs(el.curve) * Math.PI * 1.6, R = onEdge ? Math.max(20, el.arcR * 100 / el.size) : Math.max(30, tw / Math.max(span, 0.01)), up = onEdge ? el.edge === 'top' : el.curve > 0;
     let s = -tw / 2;
     chars.forEach((ch, i) => {
       const th = (s + ws[i] / 2) / R, x = R * Math.sin(th), y = up ? R - R * Math.cos(th) : -(R - R * Math.cos(th));
@@ -2506,7 +2564,7 @@ function drawSilhouette(cx, el, plan, pxmm) {
     const h = el.w * im.h / im.w, mp = maskPath(el.mask, el.w, h);
     cx.save(); cx.translate(el.x, el.y); cx.rotate((el.rot || 0) * Math.PI / 180);
     if (mp) { cx.fillStyle = '#fff'; cx.fill(mp); if (el.frame > 0) { const k = 1 + el.frame / Math.min(el.w, h); const fp = new Path2D(); fp.addPath(mp, new DOMMatrix([k, 0, 0, k, 0, 0])); cx.lineWidth = el.frame; cx.strokeStyle = '#fff'; cx.stroke(fp); } }
-    else { if (el.flip) cx.scale(-1, 1); cx.drawImage(alphaSilhouette(el.img), -el.w / 2, -h / 2, el.w, h); }
+    else { if (el.flip) cx.scale(-1, 1); cx.drawImage(alphaSilhouette(el.img, el), -el.w / 2, -h / 2, el.w, h); }
     cx.restore(); return;
   }
   drawElement(cx, el, plan, pxmm);
@@ -2573,6 +2631,71 @@ function magnetSpots() {
   if (m.mode === 'two') return aw >= ah ? [[cx - dx, cy], [cx + dx, cy]] : [[cx, cy - dy], [cx, cy + dy]];
   return [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
 }
+/* ---------------- inserts: magnets and NFC tags, in a pocket on the back or sealed inside ---------------- */
+const NFC_SIZES = { '20': { n: 'Round 20 mm', d: 20 }, '25': { n: 'Round 25 mm (most common)', d: 25 }, '30': { n: 'Round 30 mm', d: 30 }, '35': { n: 'Round 35 mm', d: 35 }, 'sq': { n: 'Square 20 × 20 mm', w: 20, h: 20 }, 'card': { n: 'Card 86 × 54 mm', w: 85.6, h: 54 } };
+const NFC_THICK = [[0.3, 'Sticker (about 0.3 mm)'], [0.6, 'Thick sticker (0.6 mm)'], [0.9, 'Card (0.9 mm)'], [1.2, 'Coin tag (1.2 mm)']];
+function footR(fp) { return fp.type === 'circle' ? fp.d / 2 : Math.hypot(fp.w, fp.h) / 2; }
+function insertPlan(plan) {
+  plan = plan || layerPlan();
+  const { FL, lb, nB } = plan, bz = (k) => k <= 0 ? 0 : FL + (k - 1) * lb;
+  const kAt = (z) => { let k = 0; while (bz(k) < z - 1e-6 && k < 400) k++; return k; };
+  const items = [], warn = [];
+  const m = S.magnet, nf = S.nfc;
+  if (m && m.mode !== 'none') items.push({ kind: 'magnet', place: m.place === 'inside' ? 'inside' : 'back', t: m.depth, fp: { type: 'circle', d: m.d + 0.3 }, spots: magnetSpots() });
+  if (nf && nf.on) {
+    const g = pieceInfo(), z = NFC_SIZES[nf.size] || NFC_SIZES['25'];
+    let cx = g.designOffset[0], cy = g.designOffset[1];
+    if (g.contour && g.bb) { cx = (g.bb[0] + g.bb[2]) / 2; cy = (g.bb[1] + g.bb[3]) / 2; }
+    let fp;
+    if (z.d) fp = { type: 'circle', d: z.d + 0.6 };
+    else { let w = z.w + 0.6, hh = z.h + 0.6; if (g.area[0] < g.area[1] && w > hh) [w, hh] = [hh, w]; fp = { type: 'rect', w, h: hh, r: Math.min(3.5, hh / 4) }; }
+    items.push({ kind: 'nfc', place: nf.place === 'back' ? 'back' : 'inside', t: +nf.thick || 0.3, fp, spots: [[cx, cy]] });
+  }
+  const overlaps = (a, b) => a.spots.some(([x1, y1]) => b.spots.some(([x2, y2]) => Math.hypot(x1 - x2, y1 - y2) < footR(a.fp) + footR(b.fp) + 0.8));
+  const cuts = [];
+  items.filter(c => c.place === 'back').forEach(c => { c.k0 = 0; c.k1 = Math.max(1, kAt(c.t)); cuts.push(c); });
+  items.filter(c => c.place === 'inside').forEach(c => {
+    let k0 = 2; cuts.forEach(o => { if (overlaps(c, o)) k0 = Math.max(k0, o.k1 + 2); });
+    c.k0 = k0; c.k1 = kAt(bz(k0) + c.t + 0.08); c.pauseLayer = c.k1 + 1; c.pauseZ = bz(c.k1 + 1); cuts.push(c);
+  });
+  let needK = 0;
+  cuts.forEach(c => {
+    c.z0 = bz(c.k0); c.z1 = bz(c.k1); c.ok = c.k1 + 2 <= nB;
+    if (!c.ok) needK = Math.max(needK, c.k1 + 2);
+    c.fits = insertFits(c);
+  });
+  const mag = cuts.find(c => c.kind === 'magnet'), tag = cuts.find(c => c.kind === 'nfc');
+  if (mag && tag && mag.spots.some(([x, y]) => tag.spots.some(([a, b]) => Math.hypot(x - a, y - b) < footR(tag.fp) + footR(mag.fp) + 4)))
+    warn.push('Magnets right next to an NFC tag can stop it from scanning. Use 2 or 4 magnets so they sit around the tag, or a smaller tag.');
+  return { cuts, needBase: needK ? bz(needK) : 0, warn, bz };
+}
+/* true when the footprint plus a 1 mm wall sits inside the piece (uses the last 2D render) */
+function insertFits(c) {
+  if (!lastStats) return true;
+  const { base } = lastStats, { W, H, M0, pxmm, x0, y0 } = base, wall = 1;
+  const at = (x, y) => { const px = Math.floor((x - x0) * pxmm), py = Math.floor((y - y0) * pxmm); return px >= 0 && py >= 0 && px < W && py < H && M0[py * W + px] >= 0.5; };
+  return c.spots.every(([cx, cy]) => {
+    if (c.fp.type === 'circle') { const r = c.fp.d / 2 + wall; for (let i = 0; i < 48; i++) { const a = i * TAU / 48; if (!at(cx + Math.cos(a) * r, cy + Math.sin(a) * r)) return false; } return true; }
+    const hw = c.fp.w / 2 + wall, hh = c.fp.h / 2 + wall;
+    for (let i = 0; i <= 16; i++) { const t = i / 16; if (!at(cx - hw + 2 * hw * t, cy - hh) || !at(cx - hw + 2 * hw * t, cy + hh) || !at(cx - hw, cy - hh + 2 * hh * t) || !at(cx + hw, cy - hh + 2 * hh * t)) return false; }
+    return true;
+  });
+}
+function footInto(F, base, c) {
+  const { W, H, pxmm, x0, y0 } = base;
+  c.spots.forEach(([x, y]) => {
+    const cxp = (x - x0) * pxmm, cyp = (y - y0) * pxmm;
+    if (c.fp.type === 'circle') return circleInto(F, W, H, cxp, cyp, c.fp.d / 2 * pxmm);
+    const hw = c.fp.w / 2 * pxmm, hh = c.fp.h / 2 * pxmm, r = c.fp.r * pxmm;
+    const xa = Math.max(0, Math.floor(cxp - hw - 2)), xb = Math.min(W - 1, Math.ceil(cxp + hw + 2)), ya = Math.max(0, Math.floor(cyp - hh - 2)), yb = Math.min(H - 1, Math.ceil(cyp + hh + 2));
+    for (let py = ya; py <= yb; py++) for (let px = xa; px <= xb; px++) {
+      const qx = Math.abs(px + 0.5 - cxp) - (hw - r), qy = Math.abs(py + 0.5 - cyp) - (hh - r);
+      const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r, cov = clamp(0.5 - d, 0, 1), i = py * W + px;
+      if (cov > F[i]) F[i] = cov;
+    }
+  });
+}
+const insertName = (c) => c.kind === 'nfc' ? 'NFC tag' : (c.spots.length > 1 ? `${c.spots.length} magnets` : 'magnet');
 
 /* ---------------- raster fields ---------------- */
 let baseCache = { key: '', val: null };
@@ -2746,13 +2869,22 @@ function renderPiece(pxmm, opts) {
   const plan = layerPlan(), base = buildBase(pxmm), pm = pixelModel(base, plan), lv = pm.lv, lab = pm.lab;
   const { W, H, M0 } = base, lut = makeLUT(plan), P = lab ? palRGB() : null;
   const c = opts.canvas && opts.canvas.width === W && opts.canvas.height === H ? opts.canvas : mkCanvas(W, H);
-  const cx = c.getContext('2d'), id = cx.createImageData(W, H), d = id.data;
-  const o = Math.max(1, Math.round(pxmm * 0.12)), hs = 0.11 / Math.max(1, plan.nW / 6);
+  const cx = c.getContext('2d'), id = cx.createImageData(W, H), d = id.data, N = W * H;
+  // relief lighting: a height map lit from the top left, plus soft contact shadows where layers step up
+  const hgt = new Float32Array(N), Ph = lab ? pal().map(p => (p.h | 0) * plan.lw) : null;
+  for (let i = 0; i < N; i++) { const m = M0[i]; if (m < 0.01) continue; hgt[i] = m * (plan.baseH + (lab ? Ph[lab[i]] : lv[i] * plan.lw)); }
+  const hs = Float32Array.from(hgt), ao = Float32Array.from(hgt);
+  LACore.blur(hs, W, H, Math.max(0.7, pxmm * 0.16)); LACore.blur(ao, W, H, Math.max(1.5, pxmm * 0.7));
+  const Lx = -0.42, Ly = -0.52, Lz = 0.74, g2 = pxmm / 2, rel = opts.flat ? 0 : 1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, m = M0[i]; if (m < 0.01) continue;
-    const n = lv[i], col = lab ? P[lab[i]] : lut[n]; let sh = 1;
-    if (x >= o && y >= o) { const j = i - o * W - o; if (M0[j] < 0.5) sh = 1.16; else { const dn = n - lv[j]; if (dn) sh = 1 + clamp(dn * hs * (dn > 0 ? 1.2 : 1.6), -0.35, 0.3); } }
-    if (x + o < W && y + o < H && M0[i + o * W + o] < 0.5 && sh === 1) sh = 0.82;
+    const col = lab ? P[lab[i]] : lut[lv[i]];
+    let sh = 1;
+    if (rel) {
+      const gx = (hs[x < W - 1 ? i + 1 : i] - hs[x > 0 ? i - 1 : i]) * g2, gy = (hs[y < H - 1 ? i + W : i] - hs[y > 0 ? i - W : i]) * g2;
+      const dot = (-gx * Lx - gy * Ly + Lz) / Math.sqrt(gx * gx + gy * gy + 1);
+      sh = clamp(0.3 + 0.7 * dot / Lz, 0.5, 1.32) * (1 - clamp((ao[i] - hgt[i]) * 0.75, 0, 0.26));
+    }
     const k = i * 4; d[k] = clamp(col[0] * sh, 0, 255); d[k + 1] = clamp(col[1] * sh, 0, 255); d[k + 2] = clamp(col[2] * sh, 0, 255); d[k + 3] = clamp(m * 1.4, 0, 1) * 255;
   }
   cx.putImageData(id, 0, 0);
@@ -2821,7 +2953,7 @@ function imageRGB(key) {
 const fullCache = new Map();
 function processedImageFull(el) {
   const im = IMG[el.img]; if (!im) return null;
-  const sig = JSON.stringify([el.img, el.bp, el.wp, el.mid, el.sat, el.detail, el.invert, el.clean, pal().map(p => p.c)]);
+  const sig = JSON.stringify([el.img, el.bp, el.wp, el.mid, el.sat, el.detail, el.invert, el.clean, el.bgTol || 0, pal().map(p => p.c)]);
   const c = fullCache.get(el.id); if (c && c.sig === sig) return c.canvas;
   const { w, h } = im, n = w * h, src = imageRGB(el.img);
   const ch = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
@@ -2837,10 +2969,10 @@ function processedImageFull(el) {
     if (sat !== 1) { const l = 0.2126 * r + 0.7152 * g + 0.0722 * b; r = clamp(l + (r - l) * sat, 0, 1); g = clamp(l + (g - l) * sat, 0, 1); b = clamp(l + (b - l) * sat, 0, 1); }
     idx[i] = lut[((r * 255) >> 3 << 10) | ((g * 255) >> 3 << 5) | ((b * 255) >> 3)];
   }
-  const it = clamp(el.clean == null ? 2 : el.clean, 0, 5);
-  if (it) cleanLabels(idx, im.alpha, w, h, P.length, it);
+  const alpha = imageAlpha(el), it = clamp(el.clean == null ? 2 : el.clean, 0, 5);
+  if (it) cleanLabels(idx, alpha, w, h, P.length, it);
   const cv = mkCanvas(w, h), cx = cv.getContext('2d'), id = cx.createImageData(w, h), d = id.data;
-  for (let i = 0, j = 0; i < n; i++, j += 4) { const p = P[idx[i]]; d[j] = p[0]; d[j + 1] = p[1]; d[j + 2] = p[2]; d[j + 3] = im.alpha[i] > 0.5 ? 255 : 0; }
+  for (let i = 0, j = 0; i < n; i++, j += 4) { const p = P[idx[i]]; d[j] = p[0]; d[j + 1] = p[1]; d[j + 2] = p[2]; d[j + 3] = alpha[i] > 0.5 ? 255 : 0; }
   cx.putImageData(id, 0, 0);
   fullCache.set(el.id, { sig, canvas: cv });
   return cv;
@@ -3007,6 +3139,7 @@ function computePieceImage() {
   lastStats = { base: r.base, lv: r.lv, lab: r.lab, plan: r.plan };
 }
 function pieceSize() { return lastStats && lastStats.base.size[0] ? lastStats.base.size : pieceInfo().size; }
+let refitRuns = 0;
 function render2D() {
   if ($('#view2d').hidden) {
     // the 3D view is showing: still keep the size readout and layer stack current
@@ -3018,6 +3151,7 @@ function render2D() {
   if (dirty || !pieceImg.canvas || (!interactive && Math.abs(pieceImg.pxmm - want) / want > 0.2)) {
     try { computePieceImage(); } catch (e) { console.error(e); }
     dirty = false; updateStackRibbon();
+    if (!interactive && refitRuns < 3 && refitEdges()) { refitRuns++; textCache.clear(); dirty = true; requestRender(); } else refitRuns = 0;
   }
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   if (!bedPattern) bedPattern = makeBedPattern(ctx);
@@ -3038,17 +3172,24 @@ function render2D() {
     if (checkOn && !interactive) { const t = computeThin(); if (t && t.canvas) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.9; ctx.drawImage(t.canvas, sx, sy, pieceImg.W * k, pieceImg.H * k); ctx.restore(); } }
   }
   const plan = layerPlan();
-  // magnet pockets (on the back)
-  const spots = magnetSpots();
-  if (spots.length) {
-    ctx.save(); ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2; ctx.strokeStyle = plan.magnetOK ? 'rgba(155,215,255,0.8)' : 'rgba(255,123,123,0.9)';
-    spots.forEach(([x, y]) => { const [a, b] = m2s(x, y); ctx.beginPath(); ctx.arc(a, b, (S.magnet.d + 0.3) / 2 * view.scale, 0, TAU); ctx.stroke(); });
+  // magnets and NFC tags (dashed: pocket on the back · dotted: sealed inside)
+  const ins = insertPlan(plan), spots = ins.cuts;
+  ins.cuts.forEach(c => {
+    ctx.save(); ctx.setLineDash(c.place === 'inside' ? [1.5, 3] : [4, 3]); ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.strokeStyle = !c.ok || !c.fits ? 'rgba(255,123,123,0.95)' : c.kind === 'nfc' ? 'rgba(196,160,255,0.95)' : 'rgba(155,215,255,0.85)';
+    c.spots.forEach(([x, y]) => {
+      const [a, b] = m2s(x, y); ctx.beginPath();
+      if (c.fp.type === 'circle') ctx.arc(a, b, c.fp.d / 2 * view.scale, 0, TAU);
+      else { const w = c.fp.w * view.scale, hh = c.fp.h * view.scale; ctx.roundRect ? ctx.roundRect(a - w / 2, b - hh / 2, w, hh, c.fp.r * view.scale) : ctx.rect(a - w / 2, b - hh / 2, w, hh); }
+      ctx.stroke();
+      if (c.kind === 'nfc' && (c.fp.w || c.fp.d * view.scale > 34)) { ctx.setLineDash([]); ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('NFC', a, b); }
+    });
     ctx.restore();
-  }
+  });
   const g = pieceInfo(), sz = pieceSize();
   const [lx, ly] = m2s((g.bb[0] + g.bb[2]) / 2, g.bb[3]);
   ctx.font = '500 11.5px "JetBrains Mono", monospace'; ctx.fillStyle = 'rgba(233,237,242,0.55)'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ctx.fillText(`${sz[0].toFixed(1)} × ${sz[1].toFixed(1)} × ${plan.total.toFixed(2)} mm` + (spots.length ? ` · ${spots.length} magnet pocket${spots.length > 1 ? 's' : ''} on back` : ''), lx, ly + 12);
+  ctx.fillText(`${sz[0].toFixed(1)} × ${sz[1].toFixed(1)} × ${plan.total.toFixed(2)} mm` + spots.map(c => ` · ${insertName(c)} ${c.place === 'inside' ? 'inside' : 'on back'}`).join(''), lx, ly + 12);
   ctx.strokeStyle = 'rgba(155,215,255,0.75)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
   const off = g.designOffset;
   if (guides.x) { const [gx] = m2s(off[0], 0); ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, view.h); ctx.stroke(); }
@@ -3144,7 +3285,8 @@ cv2.addEventListener('pointermove', (e) => {
     const snap = 6 / view.scale, off = pieceInfo().designOffset;
     guides.x = Math.abs(nx - off[0]) < snap && !e.altKey; guides.y = Math.abs(ny - off[1]) < snap && !e.altKey;
     if (guides.x) nx = off[0]; if (guides.y) ny = off[1];
-    el.x = r2(nx); el.y = r2(ny);
+    if (el.edge && el.edgeC) { const [cx, cy] = el.edgeC; el.edgeAng = Math.round((el.edge === 'bottom' ? Math.atan2(-(mx - cx), my - cy) : Math.atan2(mx - cx, -(my - cy))) * 1800 / Math.PI) / 10; if (Math.abs(el.edgeAng) < 1.5 && !e.altKey) el.edgeAng = 0; placeEdge(el); guides.x = guides.y = false; }
+    else { el.x = r2(nx); el.y = r2(ny); }
   } else if (drag.kind === 'scale') {
     const k = clamp(Math.hypot(sx - drag.ex, sy - drag.ey) / drag.d0, 0.05, 40);
     if (el.type === 'text') el.size = r2(clamp(drag.orig.size * k, 1, 300));
@@ -3154,6 +3296,7 @@ cv2.addEventListener('pointermove', (e) => {
     let a = drag.r0 + (Math.atan2(sy - drag.ey, sx - drag.ex) - drag.a0) * 180 / Math.PI;
     a = ((a + 540) % 360) - 180; if (e.shiftKey) a = Math.round(a / 15) * 15; else if (Math.abs(a) < 2) a = 0;
     el.rot = Math.round(a * 10) / 10;
+    if (el.edge) { el.edgeAng = el.rot; placeEdge(el); }
   }
   syncInspectorValues(); invalidate();
 });
@@ -3176,7 +3319,32 @@ cv2.addEventListener('wheel', (e) => {
   view.cx = mx - (sx - view.w / 2) / view.scale; view.cy = my - (sy - view.h / 2) / view.scale;
   updateZoomLabel(); requestRender();
 }, { passive: false });
-cv2.addEventListener('dblclick', (e) => { const el = hitTest(...evPos(e)); if (el && el.type === 'text') { selId = el.id; selectionChanged(); setTimeout(() => { const t = $('#insp-text'); if (t) { t.focus(); t.select(); } }, 30); } });
+cv2.addEventListener('dblclick', (e) => {
+  const [sx, sy] = evPos(e), el = hitTest(sx, sy);
+  if (el && el.type === 'text') { selId = el.id; selectionChanged(); openInlineEdit(el); return; }
+  if (!el) { const [mx, my] = s2m(sx, sy), g = pieceInfo(); if (mx > g.bb[0] && mx < g.bb[2] && my > g.bb[1] && my < g.bb[3]) { addText('Text', { el: { x: r2(mx), y: r2(my), size: r2(clamp(g.area[0] * 0.12, 4, 24)) } }); } }
+});
+/* type straight onto the canvas: a small editor floats under the text */
+let inlineEl = null, inlineBefore = '';
+function openInlineEdit(el) {
+  const box = $('#inlineEdit'), ta = $('#inlineText'); if (!box || !el || el.type !== 'text' || $('#view2d').hidden) return;
+  inlineEl = el; inlineBefore = el.text; ta.value = el.text; box.hidden = false; positionInline(); ta.focus(); ta.select();
+}
+function positionInline() {
+  if (!inlineEl) return; const box = $('#inlineEdit');
+  const c = boxCorners(inlineEl), by = Math.max(...c.map(p => p[1])), bx = c.reduce((a, p) => a + p[0], 0) / 4, st = $('#viewport').getBoundingClientRect(), cr = cv2.getBoundingClientRect();
+  const w = box.offsetWidth || 260, x = clamp(cr.left - st.left + bx - w / 2, 8, st.width - w - 8), y = clamp(cr.top - st.top + by + 34, 8, st.height - (box.offsetHeight || 90) - 8);
+  box.style.left = x + 'px'; box.style.top = y + 'px';
+}
+function closeInlineEdit(cancel) {
+  const box = $('#inlineEdit'); if (!inlineEl || box.hidden) return;
+  if (cancel) { inlineEl.text = inlineBefore; invalidate(); } else if (inlineEl.text !== inlineBefore) commit();
+  box.hidden = true; const el = inlineEl; inlineEl = null; buildDesignList(); syncInspectorValues(); if (selId === el.id) buildInspectorSoon(); cv2.focus({ preventScroll: true });
+}
+$('#inlineText').addEventListener('input', () => { if (!inlineEl) return; inlineEl.text = $('#inlineText').value; if (inlineEl.edge) inlineEl.text = inlineEl.text.replace(/\n/g, ' '); invalidate(); buildDesignListSoon(); requestAnimationFrame(positionInline); });
+$('#inlineText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); closeInlineEdit(false); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeInlineEdit(true); } });
+$('#inlineText').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('#inlineText')) closeInlineEdit(false); }, 120));
+$('#inlineDone').addEventListener('pointerdown', (e) => { e.preventDefault(); closeInlineEdit(false); });
 
 /* keyboard */
 function isTyping(e) { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
@@ -3235,11 +3403,81 @@ window.addEventListener('paste', async (e) => {
 });
 
 /* ---------------- element ops ---------------- */
-function addText(text) {
-  const g = pieceInfo(), [aw] = g.area;
-  const el = elDefaults({ type: 'text', text: text || 'Your Text', size: r2(clamp(aw * 0.16, 4, 30)), x: g.designOffset[0], y: g.designOffset[1] });
-  S.els.push(el); pickNew(el); structureChanged(); commit();
-  setTimeout(() => { const t = $('#insp-text'); if (t) { t.focus(); t.select(); } }, 30);
+/* ---------------- text that follows the piece edge ----------------
+   Rays from the middle of the piece find its outline near the top or bottom; a circle fitted
+   through those points gives the curve, and the text sits just inside it. */
+function edgeCircle(side, base) {
+  base = base || (lastStats && lastStats.base); if (!base) return null;
+  const { W, H, M0, pxmm, x0, y0 } = base, g = pieceInfo();
+  let cx = g.designOffset[0], cy = g.designOffset[1];
+  if (g.contour && g.bb) { cx = (g.bb[0] + g.bb[2]) / 2; cy = (g.bb[1] + g.bb[3]) / 2; }
+  const inside = (x, y) => { const px = Math.floor((x - x0) * pxmm), py = Math.floor((y - y0) * pxmm); return px >= 0 && py >= 0 && px < W && py < H && M0[py * W + px] >= 0.5; };
+  const maxR = Math.hypot(W, H) / pxmm, step = Math.max(0.1, 0.5 / pxmm);
+  const ray = (deg) => { const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a); let last = null; for (let r = 0; r < maxR; r += step) { const x = cx + dx * r, y = cy + dy * r; if (inside(x, y)) last = [x, y]; } return last; };
+  const c0 = side === 'top' ? -90 : 90, offs = []; for (let d = 10; d <= 58; d += 6) offs.push(-d, d);
+  const pts = offs.map(d => ray(c0 + d)).filter(Boolean), n = pts.length;
+  if (n < 4) return null;
+  // least-squares circle with its center on the piece's vertical middle line (most pieces are symmetric left to right)
+  let syy = 0, sy = 0, syX = 0, sX = 0;
+  pts.forEach(([x, y]) => { const X = (x - cx) * (x - cx) + y * y; syy += y * y; sy += y; syX += y * X; sX += X; });
+  const D = syy * n - sy * sy; let ux = cx, uy, R;
+  if (Math.abs(D) > 1e-6) { const u = (syX * n - sy * sX) / D, b = (sX - u * sy) / n; uy = u / 2; R = Math.sqrt(Math.max(0, b + uy * uy)); }
+  // hug the innermost points so wavy edges (scallops, flowers) don't cut into the text
+  if (R > 0 && R < 1500) R = Math.min(R, ...pts.map(([x, y]) => Math.hypot(x - ux, y - uy)));
+  // nearly straight edges: use a big circle so the text stays almost flat
+  const edgeY = pts.reduce((a, p) => a + p[1], 0) / n;
+  if (!(R > 0) || R > 1500 || (side === 'top' ? uy < edgeY : uy > edgeY)) { R = 1500; ux = cx; uy = side === 'top' ? edgeY + R : edgeY - R; }
+  return { cx: ux, cy: uy, R };
+}
+function placeEdge(el) {
+  if (!el.edge || !el.edgeC || !(el.arcR > 0)) return;
+  const a = (el.edgeAng || 0) * Math.PI / 180, [cx, cy] = el.edgeC, R = el.arcR;
+  if (el.edge === 'bottom') { el.x = r2(cx - R * Math.sin(a)); el.y = r2(cy + R * Math.cos(a)); } else { el.x = r2(cx + R * Math.sin(a)); el.y = r2(cy - R * Math.cos(a)); }
+  el.rot = Math.round((el.edgeAng || 0) * 10) / 10;
+}
+/* re-fits every edge text to the current piece; returns true when something moved */
+function refitEdges(base) {
+  let moved = false;
+  S.els.forEach(el => {
+    if (el.type !== 'text' || !el.edge) return;
+    const c = edgeCircle(el.edge, base); if (!c) return;
+    // how far the letters reach toward the edge (below the middle line on the bottom, above it on the top)
+    measureCtx.font = fontCSS(fontByName(el.font)); measureCtx.textBaseline = 'middle';
+    const mt = measureCtx.measureText(el.text || 'M'), reach = (el.edge === 'bottom' ? mt.actualBoundingBoxDescent : mt.actualBoundingBoxAscent) || 36;
+    measureCtx.textBaseline = 'alphabetic';
+    const inset = (S.rim > 0 ? S.rim : 0) + (S.margin || 0) + (el.edgeGap == null ? 1 : el.edgeGap) + reach * el.size / 100 + (el.thicken || 0);
+    const R = Math.max(2, c.R - inset);
+    const ch = !el.edgeC || Math.abs(el.edgeC[0] - c.cx) > 0.05 || Math.abs(el.edgeC[1] - c.cy) > 0.05 || Math.abs((el.arcR || 0) - R) > 0.05;
+    if (ch) { el.edgeC = [r2(c.cx), r2(c.cy)]; el.arcR = r2(R); moved = true; }
+    const ox = el.x, oy = el.y; placeEdge(el); if (Math.abs(ox - el.x) > 0.02 || Math.abs(oy - el.y) > 0.02) moved = true;
+  });
+  return moved;
+}
+function setTextPath(el, mode) {
+  if (mode === 'top' || mode === 'bottom') {
+    el.edge = mode; el.edgeAng = 0; el.text = (el.text || '').replace(/\s*\n\s*/g, ' ');
+    if (!refitEdges()) { /* no change needed */ }
+    if (!el.edgeC) { toast('Couldn’t find the edge of this piece. Try “Curve” instead.'); el.edge = null; }
+  } else {
+    el.edge = null; el.arcR = 0; el.edgeC = null;
+    if (mode === 'straight') { el.curve = 0; el.rot = 0; } else if (!el.curve) el.curve = 0.4;
+  }
+  textCache.clear(); effectCache.delete(el.id); invalidate(); commit(); buildInspector(); buildDesignList();
+}
+const textPathOf = (el) => el.edge ? el.edge : (Math.abs(el.curve || 0) >= 0.01 ? 'arc' : 'straight');
+function addText(text, opts) {
+  opts = opts || {};
+  const g = pieceInfo(), [aw, ah] = g.area;
+  const el = elDefaults(Object.assign({ type: 'text', text: text || 'Your Text', size: r2(clamp(aw * 0.16, 4, 30)), x: g.designOffset[0], y: g.designOffset[1] }, opts.el || {}));
+  if (opts.edge) {
+    el.size = r2(clamp(Math.min(aw, ah) * 0.09, 4, 14)); el.font = opts.font || 'Fredoka';
+    // stack inside any text already running along the same edge
+    S.els.filter(o => o.type === 'text' && o.edge === opts.edge).forEach(o => { el.edgeGap = r2(Math.max(el.edgeGap || 1, (o.edgeGap == null ? 1 : o.edgeGap) + o.size * 0.9 + 1)); });
+  }
+  S.els.push(el); pickNew(el);
+  if (opts.edge) { el.edge = opts.edge; refitEdges(); if (!el.edgeC) el.edge = null; }
+  structureChanged(); commit();
+  if (opts.inline !== false) setTimeout(() => openInlineEdit(el), 40);
 }
 function addShape(key) {
   const g = pieceInfo(), [aw, ah] = g.area, ic = ICONS[key];
@@ -3581,15 +3819,42 @@ function buildPiecePanel(root) {
     else body.append(slider('rimTone', 'Border height', 1, plan.nW, 1, () => clamp(Math.round(S.rimTone * plan.nW), 1, plan.nW), v => { S.rimTone = v / plan.nW; }, v => `${Math.round(v)} of ${plan.nW} layers`));
   }
   body.append(slider('margin', 'Base-color edge around design', 0, 5, 0.1, () => S.margin, v => { S.margin = v; }, v => v.toFixed(1) + ' mm', { onInput: () => { baseCache.key = ''; invalidate(); } }));
-  sec('Back side');
-  body.append(segCtl('Magnet pockets', [['none', 'None'], ['center', '1'], ['two', '2'], ['four', '4']], () => S.magnet.mode, v => { S.magnet.mode = v; S.magnet.auto = false; invalidate(); commit(); buildInspector(); }, 'magMode'));
+  sec('Magnets & NFC');
+  buildInsertControls(body, plan);
+}
+function buildInsertControls(body, plan) {
+  const ip = insertPlan(plan), re = () => { invalidate(); commit(); buildInspector(); };
+  const where = (id, get, set) => segCtl('Where', [['back', 'Pocket on the back'], ['inside', 'Sealed inside']], get, v => { set(v); re(); }, id);
+  body.append(segCtl('Magnets', [['none', 'None'], ['center', '1'], ['two', '2'], ['four', '4']], () => S.magnet.mode, v => { S.magnet.mode = v; S.magnet.auto = false; re(); }, 'magMode'));
+  const mc = ip.cuts.find(c => c.kind === 'magnet');
   if (S.magnet.mode !== 'none') {
+    body.append(where('magPlace', () => S.magnet.place || 'back', v => { S.magnet.place = v; }));
     body.append(h('div', { class: 'grid2' },
-      selectCtl('magD', 'Magnet diameter', [[6, '6 mm'], [8, '8 mm'], [10, '10 mm'], [12, '12 mm'], [15, '15 mm'], [20, '20 mm']], () => S.magnet.d, v => { S.magnet.d = +v; invalidate(); commit(); }),
-      selectCtl('magT', 'Magnet thickness', [[1, '1 mm'], [1.5, '1.5 mm'], [2, '2 mm'], [3, '3 mm']], () => S.magnet.depth, v => { S.magnet.depth = +v; invalidate(); commit(); buildInspector(); })));
-    body.append(plan.magnetOK ? h('p', { class: 'hint', style: 'margin:0' }, `Pockets are ${(S.magnet.d + 0.3).toFixed(1)} mm wide, ${fmtMM(plan.mz)} mm deep. Glue the magnets in after printing.`)
-      : h('div', { class: 'warn-note' }, `The base is too thin for ${S.magnet.depth} mm magnets. Raise the base thickness to at least ${fmtMM(plan.mz + plan.lb * 1.5)} mm.`));
+      selectCtl('magD', 'Magnet diameter', [[5, '5 mm'], [6, '6 mm'], [8, '8 mm'], [10, '10 mm'], [12, '12 mm'], [15, '15 mm'], [20, '20 mm']], () => S.magnet.d, v => { S.magnet.d = +v; re(); }),
+      selectCtl('magT', 'Magnet thickness', [[1, '1 mm'], [1.5, '1.5 mm'], [2, '2 mm'], [3, '3 mm']], () => S.magnet.depth, v => { S.magnet.depth = +v; re(); })));
+    if (mc) body.append(insertNote(mc, ip));
   }
+  body.append(switchCtl('nfcOn', 'NFC tag', () => S.nfc.on, v => { S.nfc.on = v; re(); }));
+  const tc = ip.cuts.find(c => c.kind === 'nfc');
+  if (S.nfc.on) {
+    body.append(where('nfcPlace', () => S.nfc.place || 'inside', v => { S.nfc.place = v; }));
+    body.append(h('div', { class: 'grid2' },
+      selectCtl('nfcSize', 'Tag size', Object.keys(NFC_SIZES).map(k => [k, NFC_SIZES[k].n]), () => S.nfc.size, v => { S.nfc.size = v; if (v === 'card' && S.nfc.thick < 0.9) S.nfc.thick = 0.9; re(); }),
+      selectCtl('nfcT', 'Tag type', NFC_THICK, () => S.nfc.thick, v => { S.nfc.thick = +v; re(); })));
+    if (tc) body.append(insertNote(tc, ip));
+  }
+  ip.warn.forEach(w => body.append(h('div', { class: 'warn-note' }, w)));
+}
+function insertNote(c, ip) {
+  if (!c.ok) {
+    const b = h('div', { class: 'warn-note' }, `The base is too thin for this ${c.kind === 'nfc' ? 'tag' : 'magnet'}${c.place === 'inside' ? ' to be sealed in' : ' pocket'}. `);
+    const fix = h('button', { class: 'btn small', type: 'button', style: 'margin-top:8px' }, `Make the base ${fmtMM(ip.needBase)} mm`);
+    fix.addEventListener('click', () => { S.baseMM = +ip.needBase.toFixed(3); baseCache.key = ''; layersChanged(); buildInspector(); });
+    b.append(h('br'), fix); return b;
+  }
+  if (!c.fits) return h('div', { class: 'warn-note' }, `The ${c.kind === 'nfc' ? 'tag' : 'magnet'} pocket runs past the edge (it needs a 1 mm wall). Make the piece bigger or pick a smaller size.`);
+  if (c.place === 'back') return h('p', { class: 'hint', style: 'margin:0' }, c.kind === 'nfc' ? `A ${fmtMM(c.z1)} mm deep pocket on the back. Stick the tag in after printing.` : `Pockets are ${c.fp.d.toFixed(1)} mm wide, ${fmtMM(c.z1)} mm deep. Glue the magnets in after printing.`);
+  return h('p', { class: 'hint', style: 'margin:0' }, `Sealed in a ${fmtMM(c.z1 - c.z0)} mm pocket. The print pauses at layer ${c.pauseLayer} (${fmtMM(c.pauseZ)} mm) so you can drop it in. The Bambu / Orca 3MF already has the pause.` + (c.kind === 'nfc' ? ' Write the tag before you seal it in.' : ''));
 }
 let pcT = 0; function buildPieceCardSoon() { clearTimeout(pcT); pcT = setTimeout(buildPieceCard, 50); }
 function refreshThumbs() {
@@ -3645,6 +3910,14 @@ $('#dropzone').addEventListener('dragleave', () => $('#dropzone').classList.remo
 $('#dropzone').addEventListener('drop', (e) => { e.preventDefault(); e.stopPropagation(); $('#dropzone').classList.remove('over'); importImageFile(e.dataTransfer.files[0]); });
 $('#imgFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; importImageFile(f); });
 $('#addTextBtn').addEventListener('click', () => addText());
+document.querySelectorAll('#textPresets .tp-btn').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.tp, g = pieceInfo(), [aw, ah] = g.area, [ox, oy] = g.designOffset;
+  if (k === 'bottom' || k === 'top') addText(k === 'bottom' ? 'YOUR TEXT HERE' : 'MERRY CHRISTMAS', { edge: k, el: { spacing: 0.08 } });
+  else if (k === 'name') addText('Name', { el: { font: 'Pacifico', thicken: 0.15, size: r2(clamp(aw * 0.2, 5, 34)), x: ox, y: oy } });
+  else if (k === 'year') addText(YEAR, { el: { font: 'Fredoka', spacing: 0.12, size: r2(clamp(aw * 0.1, 4, 20)), x: ox, y: r2(oy + ah * 0.28) } });
+  else if (k === 'two') addText('Line one\nLine two', { el: { font: 'Fredoka', size: r2(clamp(aw * 0.12, 4, 24)), x: ox, y: oy } });
+  else addText('BIG', { el: { font: 'Luckiest Guy', size: r2(clamp(Math.min(aw * 0.3, ah * 0.4), 6, 60)), x: ox, y: oy } });
+}));
 $('#addQrBtn').addEventListener('click', () => addQR('link'));
 $('#addWifiBtn').addEventListener('click', () => addQR('wifi'));
 function addQR(kind) {
@@ -3764,7 +4037,13 @@ function buildItemPanel(root, el) {
       body.append(segCtl('Alignment', [['left', 'Left'], ['center', 'Center'], ['right', 'Right']], () => el.align, v => { el.align = v; invalidate(); commit(); }, 'insp-align'));
       body.append(slider('insp-lineh', 'Line spacing', 0.7, 2, 0.02, () => el.lineH, v => { el.lineH = v; }, v => v.toFixed(2) + '×'));
     }
-    body.append(slider('insp-curve', 'Curve', -1, 1, 0.01, () => el.curve, v => { el.curve = Math.abs(v) < 0.02 ? 0 : v; }, v => v === 0 ? 'Straight' : (v > 0 ? 'Arch ' : 'Smile ') + Math.round(Math.abs(v) * 100) + '%', { onChange: buildInspectorSoon }));
+    body.append(segCtl('Text path', [['straight', 'Straight'], ['arc', 'Curve'], ['bottom', 'Bottom edge'], ['top', 'Top edge']], () => textPathOf(el), v => setTextPath(el, v), 'insp-path'));
+    if (textPathOf(el) === 'arc') body.append(slider('insp-curve', 'Curve', -1, 1, 0.01, () => el.curve, v => { el.curve = Math.abs(v) < 0.02 ? 0 : v; }, v => v === 0 ? 'Straight' : (v > 0 ? 'Arch ' : 'Smile ') + Math.round(Math.abs(v) * 100) + '%', { onChange: buildInspectorSoon }));
+    if (el.edge) {
+      body.append(slider('insp-egap', 'Distance from the edge', 0, 12, 0.1, () => el.edgeGap == null ? 1 : el.edgeGap, v => { el.edgeGap = v; refitEdges(); textCache.clear(); }, v => v.toFixed(1) + ' mm'));
+      body.append(slider('insp-eang', 'Slide along the edge', -120, 120, 0.5, () => el.edgeAng || 0, v => { el.edgeAng = Math.abs(v) < 1 ? 0 : v; placeEdge(el); }, v => v === 0 ? 'Centered' : (v > 0 ? '' : '−') + Math.abs(v).toFixed(0) + '°'));
+      body.append(h('p', { class: 'hint', style: 'margin:0' }, 'The text follows the piece’s curve and updates when you change the shape or size. Drag it on the canvas to slide it around.'));
+    }
     body.append(slider('insp-thicken', 'Make letters bolder', 0, 1.2, 0.05, () => el.thicken, v => { el.thicken = v; }, v => v ? '+' + v.toFixed(2) + ' mm' : 'Off'));
     if (THIN_FONTS.test(el.font) && el.size < 10 && (el.thicken || 0) < 0.2) body.append(h('div', { class: 'warn-note' }, 'Thin letters this small can be too fine for a 0.4 mm nozzle. Raise “Make letters bolder” to about 0.2 mm.'));
     body.append(h('button', { class: 'btn small', type: 'button', onclick: () => fitElementWidth(el) }, 'Fit to piece width'));
@@ -3775,6 +4054,8 @@ function buildItemPanel(root, el) {
       body.append(segCtl('Raise these parts', [[true, 'Dark parts'], [false, 'Light parts']], () => el.raiseDark, v => { el.raiseDark = v; el.threshold = r2(otsu(stencilSource(IMG[el.img], v))); buildInspector(); invalidate(); commit(); }, 'insp-raise'));
       body.append(slider('insp-thr', 'Threshold', 0.05, 0.95, 0.01, () => el.threshold, v => { el.threshold = v; }, v => Math.round(v * 100) + '%'));
       body.append(slider('insp-smooth', 'Smooth edges', 0, 3, 0.1, () => el.smooth, v => { el.smooth = v; }, v => v.toFixed(1)));
+      body.append(slider('insp-grow', 'Line thickness', -0.6, 1.2, 0.05, () => el.grow || 0, v => { el.grow = Math.abs(v) < 0.03 ? 0 : v; }, v => Math.abs(v) < 0.03 ? 'As drawn' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2) + ' mm'));
+      body.append(h('button', { class: 'btn small', type: 'button', onclick: () => { el.threshold = r2(otsu(stencilSource(IMG[el.img], el.raiseDark, imageAlpha(el)))); syncInspectorValues(); invalidate(); commit(); } }, 'Auto threshold'));
     } else if (isFull()) {
       body.append(slider('insp-bp', 'Black point', 0, 0.9, 0.01, () => el.bp, v => { el.bp = Math.min(v, el.wp - 0.05); }, v => Math.round(v * 100) + '%'));
       body.append(slider('insp-wp', 'White point', 0.1, 1, 0.01, () => el.wp, v => { el.wp = Math.max(v, el.bp + 0.05); }, v => Math.round(v * 100) + '%'));
@@ -3788,12 +4069,17 @@ function buildItemPanel(root, el) {
       body.append(slider('insp-bp', 'Black point', 0, 0.9, 0.01, () => el.bp, v => { el.bp = Math.min(v, el.wp - 0.05); }, v => Math.round(v * 100) + '%'));
       body.append(slider('insp-wp', 'White point', 0.1, 1, 0.01, () => el.wp, v => { el.wp = Math.max(v, el.bp + 0.05); }, v => Math.round(v * 100) + '%'));
       body.append(slider('insp-mid', 'Midtones', -1, 1, 0.01, () => el.mid, v => { el.mid = v; }, v => (v > 0 ? '+' : '') + Math.round(v * 100)));
+      body.append(h('button', { class: 'btn small', type: 'button', onclick: () => { autoLevels(el); syncInspectorValues(); invalidate(); commit(); } }, 'Auto levels'));
       body.append(slider('insp-sharpen', 'Sharpen details', 0, 2, 0.05, () => el.sharpen, v => { el.sharpen = v; }, v => v.toFixed(2)));
+      body.append(slider('insp-local', 'Pop (local contrast)', 0, 1.5, 0.05, () => el.local || 0, v => { el.local = v; }, v => v ? '+' + Math.round(v * 100) : 'Off'));
       body.append(slider('insp-detail', 'Smooth out noise', 0, 3, 0.1, () => el.detail, v => { el.detail = v; }, v => v.toFixed(1)));
       body.append(switchCtl('insp-invert', 'Invert (negative)', () => el.invert, v => { el.invert = v; invalidate(); commit(); }));
       body.append(switchCtl('insp-percep', 'True-to-photo shading', () => el.perceptual, v => { el.perceptual = v; invalidate(); commit(); }));
       body.append(h('p', { class: 'hint', style: 'margin:0' }, 'Bright spots get more top layers, dark spots get fewer. ', h('b', null, `${plan.nW} top layers`), ` give ${plan.nW + 1} shades.`));
     }
+    sec('Background');
+    body.append(slider('insp-bg', 'Remove background', 0, 0.8, 0.01, () => el.bgTol || 0, v => { el.bgTol = v < 0.02 ? 0 : v; }, v => v < 0.02 ? 'Off' : Math.round(v * 100) + '%'));
+    body.append(h('p', { class: 'hint', style: 'margin:0' }, 'Clears the plain color around the picture (it works from the edges in). Raise it until the background is gone.'));
     sec('Frame');
     body.append(segCtl('Crop to shape', [['none', 'None'], ['circle', 'Circle'], ['rounded', 'Rounded'], ['heart', 'Heart'], ['star', 'Star'], ['hex', 'Hex']], () => el.mask, v => { el.mask = v; invalidate(); commit(); buildInspector(); }, 'insp-mask'));
     if (el.mask !== 'none' && el.mode === 'photo') body.append(slider('insp-frame', 'Frame ring', 0, 4, 0.1, () => el.frame, v => { el.frame = v; }, v => v ? v.toFixed(1) + ' mm' : 'Off'));
@@ -4179,12 +4465,21 @@ async function buildModel(pxmm, onProgress, token) {
   prog(0.04, 'Tracing the base'); await tick(); if (cancelled()) return null;
   const baseB = new LACore.MeshBuilder();
   const basePolys = LACore.fieldToPolygons(base.M0, W, H, tf, { tolPx: tol, minArea: 1 });
-  const spots = magnetSpots();
-  if (spots.length && plan.magnetOK) {
-    const Mp = new Float32Array(N); spots.forEach(([x, y]) => circleInto(Mp, W, H, (x - base.x0) * pxmm, (y - base.y0) * pxmm, (S.magnet.d + 0.3) / 2 * pxmm));
-    const F = new Float32Array(N); for (let i = 0; i < N; i++) F[i] = Math.min(base.M0[i], 1 - Mp[i]);
-    baseB.addPolys(LACore.fieldToPolygons(F, W, H, tf, { tolPx: tol, minArea: 1 }), 0, plan.mz);
-    baseB.addPolys(basePolys, plan.mz - 0.002, plan.baseH); // tiny overlap keeps the two shells from sharing vertices
+  const cuts = insertPlan(plan).cuts.filter(c => c.ok);
+  if (cuts.length) {
+    // split the base at every pocket's floor and roof; each band leaves out the pockets open at that height
+    const masks = cuts.map(c => { const F = new Float32Array(N); footInto(F, base, c); return F; });
+    const Z = [...new Set([0, plan.baseH, ...cuts.flatMap(c => [c.z0, c.z1])])].filter(z => z >= 0 && z <= plan.baseH).sort((a, b) => a - b);
+    const bands = [];
+    for (let i = 0; i < Z.length - 1; i++) {
+      const key = cuts.map((c, j) => c.z0 <= Z[i] + 1e-6 && c.z1 >= Z[i + 1] - 1e-6 ? j : -1).filter(j => j >= 0).join(',');
+      if (bands.length && bands[bands.length - 1].key === key) bands[bands.length - 1].z1 = Z[i + 1]; else bands.push({ key, z0: Z[i], z1: Z[i + 1] });
+    }
+    bands.forEach((b, bi) => {
+      let polys = basePolys;
+      if (b.key) { const act = b.key.split(',').map(Number), F = new Float32Array(N); for (let i = 0; i < N; i++) { let m = 0; for (const j of act) if (masks[j][i] > m) m = masks[j][i]; F[i] = Math.min(base.M0[i], 1 - m); } polys = LACore.fieldToPolygons(F, W, H, tf, { tolPx: tol, minArea: 1 }); }
+      baseB.addPolys(polys, b.z0 - (bi ? 0.002 : 0), b.z1); // tiny overlap keeps the shells from sharing vertices
+    });
   } else baseB.addPolys(basePolys, 0, plan.baseH);
   const slabs = []; let lastK = 0;
   const addSlab = (field, z0, z1, extra) => {
@@ -4247,7 +4542,7 @@ async function buildModel(pxmm, onProgress, token) {
     if (acc.length) parts.push({ key: 'accent', name: 'Accent (' + colorName(S.accent.color, ACCENT_COLORS) + ')', mesh: join(acc), color: S.accent.color, slot: 3 });
   }
   prog(0.97, 'Finishing');
-  return { plan, base: base_mesh, slabs, parts, usedLevels: lastK, size: [b[3] - b[0], b[4] - b[1], b[5]], magnets: spots.length && plan.magnetOK ? spots.length : 0 };
+  return { plan, base: base_mesh, slabs, parts, usedLevels: lastK, size: [b[3] - b[0], b[4] - b[1], b[5]], magnets: cuts.filter(c => c.kind === 'magnet').reduce((a, c) => a + c.spots.length, 0) };
 }
 /* ---------------- 3D view ---------------- */
 const three = { ready: false };
@@ -4500,7 +4795,17 @@ function guideText(plan, used, grams, size, extra) {
       L.push(`  ${hasAcc ? 4 : 3}. Print with the base color. At each pause, unload, load the`, '     next color, purge until it runs clean, and resume.');
     }
   }
-  if (plan.magnet && plan.magnetOK) L.push('', 'MAGNETS', `  Pockets on the back: ${(S.magnet.d + 0.3).toFixed(1)} mm wide, ${fmtMM(plan.mz)} mm deep.`, `  Glue ${S.magnet.d} × ${S.magnet.depth} mm magnets in after printing.`);
+  const ins = insertPlan(plan).cuts.filter(c => c.ok);
+  if (ins.length) {
+    L.push('', 'MAGNETS & NFC');
+    ins.filter(c => c.place === 'back').forEach(c => L.push(c.kind === 'nfc' ? `  NFC pocket on the back, ${fmtMM(c.z1)} mm deep. Stick the tag in after printing.` : `  Magnet pocket${c.spots.length > 1 ? 's' : ''} on the back: ${c.fp.d.toFixed(1)} mm wide, ${fmtMM(c.z1)} mm deep. Glue ${S.magnet.d} × ${S.magnet.depth} mm magnets in after printing.`));
+    const pz = [...new Set(ins.filter(c => c.place === 'inside').map(c => c.pauseLayer))].sort((a, b) => a - b);
+    pz.forEach(Lp => { const cs = ins.filter(c => c.place === 'inside' && c.pauseLayer === Lp), z = cs[0].pauseZ;
+      L.push(`  Pause at layer ${Lp} (slider shows ${fmtMM(z)} mm): drop in the ${cs.map(insertName).join(' and ')}, press flat, resume.`); });
+    if (pz.length) L.push('  The Bambu / Orca 3MF already has these pauses. Other slicers: add a pause at those layers.');
+    if (ins.some(c => c.kind === 'magnet' && c.place === 'inside')) L.push('  A dab of glue keeps magnets from jumping to the nozzle. Check all magnets face the same way.');
+    if (ins.some(c => c.kind === 'nfc')) L.push('  Write the NFC tag with your phone (e.g. NFC Tools) before you seal it in, and test it through the print.');
+  }
   L.push('', 'SETTINGS (already in the Bambu / Orca 3MF)', `  Layer height ${plan.lb.toFixed(2)} mm` + (plan.lb !== plan.lw ? ` · height range from ${fmtMM(plan.baseH)} mm: ${plan.lw.toFixed(2)} mm` : ''));
   L.push(`  Walls ${s.walls} · Infill ${inf} · Supports off · Brim off · Ironing ${s.ironing ? 'top' : 'off'}`, `  First layer height must be ${plan.FL.toFixed(2)} mm so the layers line up.`);
   if (grams && grams.parts) L.push('', 'Filament (PLA): ' + grams.parts.map(([n, g]) => `${n} ≈ ${g < 0.05 ? '<0.1' : g.toFixed(1)} g`).join(' · '));
@@ -4561,11 +4866,16 @@ function buildExportControls() {
    ['stl1', 'STL — one piece', 'Single STL. Add the color changes yourself at the layers in the guide.'],
    ['png', 'Preview image (PNG)', 'High-resolution picture of the finished piece for listings and signs.']].forEach(([v, n, d]) => {
     const inp = h('input', { type: 'radio', name: 'fmt', value: v }); inp.checked = S.print.format === v;
-    inp.addEventListener('change', () => { S.print.format = v; commit(); refreshExportDialog(); });
+    inp.addEventListener('change', () => { S.print.format = v; commit(); buildExportControls(); refreshExportDialog(); });
     fl.append(h('label', { class: 'fmt' }, inp, h('span', null, h('div', { class: 'fn' }, n), h('div', { class: 'fd' }, d))));
   });
   const cb = $('#copiesBox'); cb.innerHTML = '';
-  cb.append(h('div', { class: 'field-row' }, h('span', { style: 'min-width:0' }, h('div', { class: 'sec-title' }, 'Copies'), h('div', { class: 'hint', id: 'copiesHint', style: 'margin-top:6px' }, '')),
+  if (S.print.format === 'png') {
+    cb.append(h('div', { class: 'sec-title' }, 'Picture'));
+    cb.append(segCtl('Background', [['studio', 'Studio'], ['white', 'White'], ['clear', 'Transparent']], () => S.print.pngBg || 'studio', v => { S.print.pngBg = v; commit(); }, 'pngBg'));
+    cb.append(segCtl('Size', [[1600, '1600 px'], [2400, '2400 px'], [4000, '4000 px']], () => S.print.pngSize || 2400, v => { S.print.pngSize = +v; commit(); }, 'pngSize'));
+    cb.append(h('p', { class: 'hint', style: 'margin:0' }, 'A lit, product-style picture of the piece for listings and mockups.'));
+  } else cb.append(h('div', { class: 'field-row' }, h('span', { style: 'min-width:0' }, h('div', { class: 'sec-title' }, 'Copies'), h('div', { class: 'hint', id: 'copiesHint', style: 'margin-top:6px' }, '')),
     stepperCtl('copiesN', () => copiesWanted(), () => { S.print.copies = Math.min(200, copiesWanted() + 1); S.print.copiesAuto = false; }, () => { S.print.copies = Math.max(1, copiesWanted() - 1); S.print.copiesAuto = false; }, () => { $('#copiesN').textContent = copiesWanted(); commit(); refreshExportDialog(); })));
   const bx = $('#batchBox'), be = batchEl(); bx.innerHTML = ''; bx.hidden = !be;
   if (be) {
@@ -4634,7 +4944,7 @@ function refreshExportDialog() {
   let msg = '';
   if (!used) msg = P ? 'Every color is flush with the base. Raise at least one color to give the piece relief.' : 'There is no top-color design yet, so it will print in one color.';
   else if (!fits) msg = 'This piece is bigger than the selected printer bed.';
-  if (plan.magnet && !plan.magnetOK) msg = 'Magnet pockets are skipped: the base is too thin. Add base layers.';
+  { const ip = insertPlan(plan); if (ip.cuts.some(c => !c.ok)) msg = `Some magnet/NFC pockets are skipped: the base is too thin. Make the base at least ${fmtMM(ip.needBase)} mm.`; else if (ip.cuts.some(c => !c.fits)) msg = 'A magnet or NFC pocket runs past the edge of the piece. Make the piece bigger or the insert smaller.'; }
   if (P && S.print.format === 'stl1') msg = 'A single STL loses the colors. Use the 3MF or STL per color for full color.';
   if (doBatch && S.print.format === 'png') msg = 'Batch makes one PNG per name.';
   $('#exportStatus').textContent = msg;
@@ -4657,10 +4967,13 @@ async function previewPNG(maxPx, opts) {
   const g = pieceInfo(), bw = g.bb[2] - g.bb[0], bh = g.bb[3] - g.bb[1];
   const pxmm = Math.min(16, (maxPx - 60) / Math.max(bw, bh));
   const r = renderPiece(pxmm); baseCache.key = '';
-  const pad = opts.shadow ? Math.round(maxPx * 0.05) : 0;
-  const out = mkCanvas(r.base.W + pad * 2, r.base.H + pad * 2), x = out.getContext('2d');
-  if (opts.bg) { x.fillStyle = opts.bg; x.fillRect(0, 0, out.width, out.height); }
-  if (opts.shadow) { x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = pad * 0.6; x.shadowOffsetY = pad * 0.25; }
+  const bgMode = opts.bg === 'studio' || opts.bg === 'white' ? opts.bg : opts.bg ? 'fill' : 'clear';
+  const pad = opts.shadow ? Math.round(maxPx * (bgMode === 'clear' ? 0.05 : 0.09)) : 0;
+  const out = mkCanvas(r.base.W + pad * 2, r.base.H + pad * 2), x = out.getContext('2d'), OW = out.width, OH = out.height;
+  if (bgMode === 'studio') { const gr = x.createRadialGradient(OW * 0.45, OH * 0.38, 0, OW / 2, OH / 2, Math.hypot(OW, OH) * 0.62); gr.addColorStop(0, '#3a3f48'); gr.addColorStop(1, '#121418'); x.fillStyle = gr; x.fillRect(0, 0, OW, OH); }
+  else if (bgMode === 'white') { const gr = x.createLinearGradient(0, 0, 0, OH); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#eceef1'); x.fillStyle = gr; x.fillRect(0, 0, OW, OH); }
+  else if (bgMode === 'fill') { x.fillStyle = opts.bg; x.fillRect(0, 0, OW, OH); }
+  if (opts.shadow) { x.shadowColor = bgMode === 'white' ? 'rgba(20,24,30,0.28)' : 'rgba(0,0,0,0.5)'; x.shadowBlur = pad * 0.5; x.shadowOffsetX = pad * 0.08; x.shadowOffsetY = pad * 0.22; }
   x.drawImage(r.canvas, pad, pad);
   return out;
 }
@@ -4671,7 +4984,10 @@ function exportParts(model, ams) {
 function pkg3MF(objects, plan, bambu, thumb, guide) {
   const pauses = [];
   if (S.print.swap === 'manual' && !plan.full) { pauses.push({ z: r4(plan.swapZ), color: S.colors.top }); if (plan.acc) pauses.push({ z: r4(plan.swap2Z), color: S.accent.color }); }
-  const pkg = LACore.build3MF({ name: S.name || 'Layer Art', bambu, objects, objectSettings: objectSettings(plan),
+  insertPlan(plan).cuts.filter(c => c.ok && c.place === 'inside').forEach(c => { const z = r4(c.pauseZ); if (!pauses.some(p => Math.abs(p.z - z) < 1e-3)) pauses.push({ z, color: plan.full ? pal()[0].c : S.colors.base }); });
+  pauses.sort((a, b) => a.z - b.z);
+  const multi = objects.some(o => o.parts.some(p => p.extruder > 1));
+  const pkg = LACore.build3MF({ pauseMode: multi ? 'MultiAsSingle' : 'SingleExtruder', name: S.name || 'Layer Art', bambu, objects, objectSettings: objectSettings(plan),
     layerRanges: plan.lb !== plan.lw ? [{ min: r4(plan.baseH), max: r4(plan.baseH + plan.whiteH + 2), settings: { layer_height: plan.lw.toFixed(2) } }] : [],
     pauses, thumbnail: thumb });
   pkg['Metadata/print-guide.txt'] = guide;
@@ -4681,7 +4997,7 @@ function pkg3MF(objects, plan, bambu, thumb, guide) {
 }
 async function exportOne(fmt, res, prog, token, label) {
   const name = slug(S.name) + (label ? '-' + slug(label) : ''), enc = new TextEncoder();
-  if (fmt === 'png') { const c = await previewPNG(2400, { shadow: true }); return { files: { [name + '.png']: await canvasPNG(c) } }; }
+  if (fmt === 'png') { const c = await previewPNG(S.print.pngSize || 2400, { shadow: true, bg: S.print.pngBg || 'studio' }); return { files: { [name + '.png']: await canvasPNG(c) } }; }
   const model = await buildModel(res.pxmm, prog, token);
   if (!model) throw new Error('cancelled');
   const plan = model.plan, est = exportEst || estimate();
@@ -4844,6 +5160,8 @@ const IDEAS = [
   { n: 'Full-color name keychain', full: true, make: () => ({ template: 'kc-round', rim: 1.2, mode: 'full', full: { palette: [{ c: '#161616', h: 0 }, { c: '#f4f4ef', h: 4 }, { c: '#c12e1f', h: 6 }], rimPc: 1 }, els: [SH({ shape: 'circle', w: 30, h: 30, pc: 1 }), T({ text: 'Mia', font: 'Pacifico', size: 11, pc: 2, thicken: 0.15 })] }) },
   { n: 'Full-color Christmas ornament', full: true, make: () => ({ template: 'orn-round', rim: 1.6, rimStyle: 'double', mode: 'full', full: { palette: [{ c: '#161616', h: 0 }, { c: '#c12e1f', h: 5 }, { c: '#00ae42', h: 5 }, { c: '#f4f4ef', h: 7 }, { c: '#e4bd68', h: 7 }], rimPc: 4 }, els: [SH({ shape: 'circle', w: 60, h: 60, pc: 1 }), SH({ shape: 'holly', w: 22, h: 22, y: -16, pc: 2 }), T({ text: 'Merry', font: 'Pacifico', size: 12, y: 4, pc: 3, thicken: 0.15 }), T({ text: 'CHRISTMAS', font: 'Fredoka', size: 6.5, y: 18, spacing: 0.12, pc: 4 }), SH({ shape: 'star', w: 6, h: 6, x: -19, y: -13, pc: 4 }), SH({ shape: 'star', w: 6, h: 6, x: 19, y: -13, pc: 4 })] }) },
   { n: 'Teacher gift tag', make: () => ({ template: 'tag-gift', rim: 1, els: [T({ text: 'THANK\nYOU', font: 'Archivo Black', size: 9, lineH: 1.05, y: 8 }), SH({ shape: 'heart', w: 10, h: 10, y: 30 }), T({ text: 'Mrs. Smith', font: 'Satisfy', size: 7, y: -12, thicken: 0.15 })] }) },
+  { n: 'Words around the edge', tags: 'curve circle rim', make: () => ({ template: 'orn-round', rim: 1.2, els: [T({ text: 'MERRY CHRISTMAS', font: 'Fredoka', size: 6.5, spacing: 0.1, edge: 'top' }), T({ text: 'The Smiths', font: 'Pacifico', size: 11, thicken: 0.15, y: 1 }), T({ text: 'EST. ' + YEAR, font: 'Fredoka', size: 6, spacing: 0.14, edge: 'bottom' }), SH({ shape: 'snowflake', w: 6, h: 6, x: 0, y: -14 }), SH({ shape: 'snowflake', w: 6, h: 6, x: 0, y: 16 })] }) },
+  { n: 'NFC tap keychain', tags: 'nfc tap phone contact link', make: () => ({ template: 'kc-badge', rim: 0.8, nfc: { on: true, size: '25', thick: 0.3, place: 'inside' }, els: [SH({ shape: 'wifi', w: 15, h: 15, rot: 90, x: -1, y: -4 }), T({ text: 'TAP ME', font: 'Fredoka', size: 5, spacing: 0.12, y: 10 })] }) },
   { n: 'Wi-Fi sign', tags: 'qr wifi password guest', make: () => ({ template: 'sign-plaque', tp: { w: 110, h: 150, r: 8, holes: false }, rim: 1.6, els: [T({ text: 'Scan for Wi-Fi', font: 'Fredoka', size: 9, y: -57 }), Q({ qrKind: 'wifi', ssid: 'MyNetwork', pass: 'password123', w: 72, y: 1 }), SH({ shape: 'wifi', w: 16, h: 16, y: 54 })] }) },
   { n: 'QR code keychain', tags: 'qr link scan', make: () => ({ template: 'kc-tag', tp: { w: 44, h: 66, r: 6, holeD: 5 }, rim: 0.8, margin: 0.8, els: [Q({ data: 'https://jakebitt.com', ecc: 'L', quiet: 1, w: 36, y: 2 }), T({ text: 'SCAN ME', font: 'Fredoka', size: 5, spacing: 0.12, y: 26 })] }) },
   { n: 'Our first Christmas', make: () => ({ template: 'orn-heart', rim: 1.4, els: [T({ text: 'Our First', font: 'Pacifico', size: 9, y: -14, thicken: 0.15 }), T({ text: 'CHRISTMAS', font: 'Fredoka', size: 6.5, spacing: 0.12, y: 0 }), T({ text: YEAR, font: 'Fredoka', size: 7, spacing: 0.1, y: 11 }), SH({ shape: 'heart', w: 7, h: 7, y: 22 })] }) },
@@ -4874,6 +5192,7 @@ function applyIdea(idea) {
   S.accent = Object.assign({}, S.accent, d.accent || { on: false });
   S.whiteMM = d.whiteMM || 0.96;
   S.magnet = Object.assign({}, S.magnet, { mode: t.magnet ? 'center' : 'none', auto: !!t.magnet });
+  S.nfc = Object.assign({}, S.nfc, d.nfc || { on: false });
   if (t.copies && copiesWanted() === 1) { S.print.copies = t.copies; S.print.copiesAuto = true; } else if (!t.copies && S.print.copiesAuto) { S.print.copies = 1; S.print.copiesAuto = false; }
   S.els = d.els.map(e => Object.assign(e, { id: uid() }));
   applyIdeaMode(d); S.turn = false; palOpen = -1;
@@ -4902,7 +5221,9 @@ function ideaThumb(idea, i) {
     applyIdeaMode(d); S.turn = false;
     pieceCache = { key: '', info: null }; baseCache = { key: '', val: null };
     const g = pieceInfo(), bw = g.bb[2] - g.bb[0], bh = g.bb[3] - g.bb[1], W = 220, H = 176;
-    const r = renderPiece(Math.min((W - 24) / bw, (H - 22) / bh));
+    const px = Math.min((W - 24) / bw, (H - 22) / bh);
+    let r = renderPiece(px);
+    if (S.els.some(e => e.edge)) { refitEdges(renderPiece(Math.max(px, 3)).base); textCache.clear(); r = renderPiece(px); }
     const c = mkCanvas(W, H), x = c.getContext('2d'); x.fillStyle = '#1a1c1f'; x.fillRect(0, 0, W, H);
     x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 8; x.shadowOffsetY = 3; x.drawImage(r.canvas, (W - r.base.W) / 2, (H - r.base.H) / 2);
     const url = c.toDataURL('image/png'); if (!pendingFonts.size) ideaThumbs.set(i, url); return url;
