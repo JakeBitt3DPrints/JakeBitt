@@ -1,0 +1,9 @@
+{
+  "name": "Glass Arcade",
+  "short_name": "Glass Arcade",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1026",
+  "theme_color": "#0b1026",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}
