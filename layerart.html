@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Layer Art Studio · jakebitt</title>
-<meta name="description" content="Design two-color layer prints — black base, white detail on top — for ornaments, bookmarks, keychains and more, and export slicer-ready files.">
+<meta name="description" content="Design layered 3D prints and photo puzzles: ornaments, bookmarks, keychains and custom jigsaws from your own picture, exported ready for your slicer.">
 <link rel="icon" type="image/svg+xml" href="/img/jb.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,6 +369,85 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
 .gram-list { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; }
 .gram-list span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .gram-list i { width: 9px; height: 9px; border-radius: 3px; border: 1px solid #ffffff33; }
+/* puzzles */
+.tabpanel > * { flex-shrink: 0; }
+.pz-start { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; text-align: left; padding: 11px 12px; border-radius: var(--r-md); border: 1px solid #33506a; background: #15212c; color: var(--fg); }
+.pz-start:hover { border-color: var(--ice); background: #182836; }
+.pz-start svg { width: 30px; height: 30px; fill: none; stroke: var(--ice); stroke-width: 1.6; stroke-linejoin: round; }
+.pz-start b { display: block; font: 700 14px/1.25 var(--font-ui); }
+.pz-start i { display: block; font-style: normal; font-size: 12px; color: var(--muted); line-height: 1.35; margin-top: 1px; }
+.lname { font-weight: 600; font-size: 13px; }
+.pic-row { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+.pic-row canvas { width: 112px; height: 88px; border-radius: 8px; display: block; background: var(--bed); }
+.pic-act { display: flex; flex-direction: column; gap: 8px; }
+.pz-count { display: flex; align-items: center; gap: 12px; }
+.pz-count > b { font: 800 34px/1 var(--font-display); letter-spacing: -.02em; }
+.pz-count > span { display: flex; flex-direction: column; }
+.txt-in { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; }
+.txt-in:focus { border-color: var(--ice-strong); outline: none; }
+#boxDlg { max-width: min(1040px, calc(100vw - 24px)); }
+.box-body { grid-template-columns: minmax(0, 1fr) 320px; }
+.box-view { padding: 22px; display: grid; place-items: center; background: #0a0c0f; min-height: 300px; }
+.box-view canvas { max-width: 100%; max-height: min(62vh, 640px); display: block; box-shadow: 0 10px 34px #000a; }
+.stage-bar .btn.small svg { width: 15px; height: 15px; }
+.mnav { display: none; }
+.toast { width: max-content; text-align: center; border-radius: 16px; }
+
+/* phones and narrow windows: preview on top, one panel underneath, nothing scrolls the page */
+@media (max-width: 900px) {
+  body { overflow: hidden; }
+  .app { display: grid; height: calc(100vh - 54px); height: calc(100dvh - 54px); grid-template: minmax(0, 46%) auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "stage" "nav" "pane"; }
+  .stage { grid-area: stage; order: 0; height: auto; min-height: 0; }
+  .rail, .inspector { grid-area: pane; order: 0; border: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .rail .tabs { display: none; }
+  .tabpanel { overflow: visible; flex: none; }
+  body:not([data-pane="settings"]) .inspector, body[data-pane="settings"] .rail { display: none; }
+  .mnav { grid-area: nav; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .mnav button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 2px 6px; border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 600; box-shadow: inset 0 2px 0 transparent; }
+  .mnav button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mnav button[aria-pressed="true"] { color: var(--fg); box-shadow: inset 0 2px 0 var(--ice); }
+  .stage-bar { padding: 6px 10px; flex-wrap: nowrap; gap: 6px; }
+  .stage-bar .seg button { padding: 0 9px; }
+  .stack { padding: 6px 12px 8px; gap: 5px; }
+  .stack-title, .stack-legend { display: none; }
+  .ribbon { height: 10px; border-radius: 4px; }
+  #zoomIn, #zoomOut, .zoom-label { display: none; }
+  .clip3d { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; padding: 5px 8px; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .clip3d .hint, .clip3d .label { display: none; }
+  .clip3d .field-row { justify-content: flex-start; }
+  #view3dSeg { margin: 0; }
+  #view3dSeg button { height: 28px; padding: 0 9px; }
+  .style-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 92px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+  .presets { grid-template-columns: 1fr 1fr; }
+  .preset .pd { display: none; }
+  .tgrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .chips { gap: 8px; }
+  .chip { height: 34px; padding: 0 14px; font-size: 13px; }
+  .btn.small { height: 36px; }
+  .seg button { height: 34px; }
+  .stepper button { width: 42px; height: 40px; }
+  .sw, .sw-custom { width: 32px; height: 32px; }
+  input[type="range"] { height: 30px; }
+  input[type="range"]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; }
+  /* 16px text keeps iPhones from zooming in when a field is tapped */
+  textarea.txt, select.sel, .num, .unit-in input, .txt-in, .tpl-search input, .proj-name input { font-size: 16px; }
+  dialog { max-height: calc(100dvh - 20px); max-width: calc(100vw - 16px); }
+  dialog[open] { display: flex; flex-direction: column; }
+  .dlg-head { padding: 12px 14px; }
+  .dlg-body { flex: 1; min-height: 0; max-height: none; }
+  .dlg-col { padding: 14px; }
+  .dlg-foot { padding: 10px 14px; }
+  .dlg-foot .status { width: 100%; flex-basis: 100%; }
+  .dlg-foot .status:empty { display: none; }
+  .dlg-foot .btn { flex: 1; height: 42px; }
+  .box-body { display: block; }
+  .box-view { padding: 12px; min-height: 0; position: sticky; top: 0; z-index: 2; }
+  .box-view canvas { max-height: 32vh; }
+  .inspector .itabs { top: 0; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .app { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(300px, 46%); grid-template-areas: "stage nav" "stage pane"; }
+}
 </style>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -388,10 +467,11 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
     <button class="icon-btn" id="openBtn" title="Open project file" aria-label="Open project file"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></button>
     <button class="icon-btn" id="saveBtn" title="Save project file" aria-label="Save project file"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg></button>
     <span class="sep"></span>
-    <button class="btn primary" id="exportBtn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span class="tb-label">Export for printing</span></button>
+    <button class="btn primary" id="exportBtn" aria-label="Export for printing"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span class="tb-label">Export for printing</span></button>
   </div>
   <input type="file" id="projFile" accept=".json,application/json" hidden>
   <input type="file" id="imgFile" accept="image/*,.svg" hidden>
+  <input type="file" id="pzFile" accept="image/*,.svg" hidden>
 </header>
 
 <main class="app">
@@ -399,10 +479,14 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-templates" aria-selected="true" aria-controls="panel-templates">Templates</button>
       <button class="tab" role="tab" id="tab-add" aria-selected="false" aria-controls="panel-add">Add</button>
-      <button class="tab" role="tab" id="tab-design" aria-selected="false" aria-controls="panel-design">Design<span class="count" id="elCount">0</span></button>
+      <button class="tab" role="tab" id="tab-design" aria-selected="false" aria-controls="panel-design">Items<span class="count" id="elCount">0</span></button>
     </div>
     <section class="tabpanel" id="panel-templates" role="tabpanel" aria-labelledby="tab-templates">
       <label class="tpl-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="tplSearch" placeholder="Search templates…" aria-label="Search templates" autocomplete="off"></label>
+      <button class="pz-start" id="pzStart" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.2c.6 0 .8-.6.5-1.1A2.4 2.4 0 1112.9 7c-.3.4-.1 1 .5 1H17v4.1c0 .6.6.8 1 .5a2.3 2.3 0 110 3.8c-.4-.3-1-.1-1 .5V20H4z"/></svg>
+        <span><b>Make a photo puzzle</b><i>Upload a picture and it cuts the pieces for you</i></span>
+      </button>
       <div class="chips" id="catChips"></div>
       <div class="tgrid" id="tplGrid"></div>
     </section>
@@ -437,6 +521,7 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
         <button id="v2dBtn" aria-pressed="true">Design</button>
         <button id="v3dBtn" aria-pressed="false">3D preview</button>
       </div>
+      <button class="btn small" id="boxBtn" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Box picture</button>
       <span class="spacer"></span>
       <button class="icon-btn" id="zoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
       <span class="zoom-label" id="zoomLabel">100%</span>
@@ -465,6 +550,12 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
     </div>
   </section>
 
+  <nav class="mnav" id="mnav" aria-label="Panels">
+    <button type="button" data-pane="templates"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Templates</button>
+    <button type="button" data-pane="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+    <button type="button" data-pane="design"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>Items</button>
+    <button type="button" data-pane="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Settings</button>
+  </nav>
   <aside class="inspector" id="inspector" aria-label="Settings"></aside>
 </main>
 
@@ -510,6 +601,22 @@ details.adv .adv-body { padding: 4px 12px 14px; display: grid; grid-template-col
     <div class="progress" id="exportProg" hidden><i></i></div>
     <button class="btn" data-close>Close</button>
     <button class="btn primary" id="doExport"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download</button>
+  </div>
+</dialog>
+
+<dialog id="boxDlg" aria-labelledby="boxDlgTitle">
+  <div class="dlg-head">
+    <h2 id="boxDlgTitle">Box picture</h2>
+    <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dlg-body box-body">
+    <div class="box-view"><canvas id="boxCanvas" aria-label="Preview of the box picture"></canvas></div>
+    <div class="dlg-col" id="boxCtl"></div>
+  </div>
+  <div class="dlg-foot">
+    <div class="status" id="boxStatus" role="status"></div>
+    <button class="btn" id="boxShare" hidden>Share</button>
+    <button class="btn primary" id="boxSave"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Download picture</button>
   </div>
 </dialog>
 
@@ -1026,7 +1133,7 @@ const LACore = (() => {
    Two-color (optionally three-color) layer prints: N base layers, then up
    to M top layers whose height varies per spot to draw the design.
    ==================================================================== */
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, THIS_YEAR = String(new Date().getFullYear());
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -1084,7 +1191,7 @@ const ACCENT_COLORS = [
   { n: 'Orange', c: '#ef7d1a', td: 3 }, { n: 'Black', c: '#161616', td: 0.4 },
 ];
 const BEDS = [
-  { id: 'bbl256', n: 'Bambu X1 / P1 / A1', w: 256, h: 256 },
+  { id: 'bbl256', n: 'Bambu P1S / P2S / X1 / X2D / A1', w: 256, h: 256 },
   { id: 'a1mini', n: 'Bambu A1 mini', w: 180, h: 180 },
   { id: 'h2d', n: 'Bambu H2D', w: 325, h: 320 },
   { id: 'prusa', n: 'Prusa MK4 / Core One', w: 250, h: 210 },
@@ -1315,8 +1422,9 @@ function drawPattern(cx, el, bb) {
 
 /* ---------------- Templates (mm, y down, design centre at 0,0) ----------------
    build(p) returns { solids:[Path2D], holes:[Path2D], close, area:[w,h], designOffset? }  */
-const CATS = [['all', 'All'], ['ideas', 'Ideas'], ['ornament', 'Ornaments'], ['bookmark', 'Bookmarks'], ['keychain', 'Keychains'], ['tag', 'Tags'], ['sign', 'Signs'], ['coaster', 'Coasters'], ['magnet', 'Magnets'], ['contour', 'Follow design'], ['custom', 'Custom']];
+const CATS = [['all', 'All'], ['ideas', 'Ideas'], ['puzzle', 'Puzzles'], ['ornament', 'Ornaments'], ['bookmark', 'Bookmarks'], ['keychain', 'Keychains'], ['tag', 'Tags'], ['sign', 'Signs'], ['coaster', 'Coasters'], ['magnet', 'Magnets'], ['contour', 'Follow design'], ['custom', 'Custom']];
 const FAMILIES = [
+  { id: 'puzzle', cat: 'puzzle', n: 'Puzzles', one: 'Puzzle' },
   { id: 'orn-round', cat: 'ornament', n: 'Round ornaments', one: 'Ornament' },
   { id: 'orn-shape', cat: 'ornament', n: 'Shaped ornaments', one: 'Ornament' },
   { id: 'bookmark', cat: 'bookmark', n: 'Bookmarks', one: 'Bookmark' },
@@ -1379,6 +1487,37 @@ function wavyPts(w, h, amp) {
 const unitShape = (name, w, h, cx, cy) => placed(UNIT[name], cx || 0, cy || 0, w, h == null ? w : h);
 
 const TEMPLATES = [
+  /* ---- puzzles ---- */
+  { id: 'pz-rect', fam: 'puzzle', name: 'Rectangle', puzzle: true, base: 2.12, defaults: { w: 178, h: 127, r: 4 },
+    params: [rng('w', 'Width', 60, 320), rng('h', 'Height', 60, 320), rng('r', 'Corner radius', 0, 30)],
+    build(p) { return { solids: [rrectPath(-p.w / 2, -p.h / 2, p.w, p.h, p.r)], holes: [], close: 0, area: [p.w, p.h] }; } },
+  { id: 'pz-square', fam: 'puzzle', name: 'Square', puzzle: true, base: 2.12, defaults: { d: 152, r: 4 },
+    params: [rng('d', 'Size', 60, 320), rng('r', 'Corner radius', 0, 30)],
+    build(p) { return { solids: [rrectPath(-p.d / 2, -p.d / 2, p.d, p.d, p.r)], holes: [], close: 0, area: [p.d, p.d] }; } },
+  { id: 'pz-circle', fam: 'puzzle', name: 'Circle', puzzle: true, base: 2.12, defaults: { d: 178 },
+    params: [rng('d', 'Diameter', 70, 320)],
+    build(p) { return { solids: [circlePath(0, 0, p.d / 2)], holes: [], close: 0, area: [p.d * 0.8, p.d * 0.8] }; } },
+  { id: 'pz-oval', fam: 'puzzle', name: 'Oval', puzzle: true, base: 2.12, defaults: { w: 203, h: 152 },
+    params: [rng('w', 'Width', 70, 320), rng('h', 'Height', 70, 320)],
+    build(p) { return { solids: [ellipsePath(0, 0, p.w / 2, p.h / 2)], holes: [], close: 0, area: [p.w * 0.8, p.h * 0.8] }; } },
+  { id: 'pz-heart', fam: 'puzzle', name: 'Heart', puzzle: true, base: 2.12, defaults: { d: 190 },
+    params: [rng('d', 'Width', 80, 320)],
+    build(p) { // full lobes and a rounded tip, so no piece ends in a needle
+      const w = p.d, r = 0.27 * w, a = 0.23 * w, cy = -0.13 * w, yb = 0.55 * w, d = Math.hypot(a, yb - cy), th = Math.acos(r / d), b = Math.atan2(yb - cy, -a), tx = a + r * Math.cos(b - th), ty = cy + r * Math.sin(b - th);
+      return { solids: [circlePath(-a, cy, r), circlePath(a, cy, r), polyPath([[-tx, ty], [-a, cy], [0, cy - 0.12 * w], [a, cy], [tx, ty], [0, yb]], [0, 0, 0, 0, 0, 0.1 * w])], holes: [], close: 0, area: [w * 0.75, w * 0.6] };
+    } },
+  { id: 'pz-hex', fam: 'puzzle', name: 'Hexagon', puzzle: true, base: 2.12, defaults: { d: 200 },
+    params: [rng('d', 'Point to point', 80, 320)],
+    build(p) { return { solids: [polyPath(regPts(0, 0, p.d / 2, 6, 0), 4)], holes: [], close: 0, area: [p.d * 0.72, p.d * 0.7] }; } },
+  { id: 'pz-star', fam: 'puzzle', name: 'Star', puzzle: true, base: 2.12, defaults: { d: 220 },
+    params: [rng('d', 'Size', 110, 320)],
+    build(p) { const R = p.d / 2; return { solids: [polyPath(starPts(0, R * 0.1, R, R * 0.55, 5), 5)], holes: [], close: 0, area: [p.d * 0.55, p.d * 0.5] }; } },
+  { id: 'pz-tree', fam: 'puzzle', name: 'Christmas tree', puzzle: true, base: 2.12, defaults: { d: 170 },
+    params: [rng('d', 'Width', 100, 250)],
+    build(p) { return { solids: [polyPath(treePts(p.d, p.d * 1.25), 3)], holes: [], close: 0, area: [p.d * 0.55, p.d * 0.6] }; } },
+  { id: 'pz-cloud', fam: 'puzzle', name: 'Cloud', puzzle: true, base: 2.12, defaults: { w: 220, h: 200 },
+    params: [rng('w', 'Width', 100, 320), rng('h', 'Height', 90, 320)],
+    build(p) { return { solids: unitShape('cloud', p.w, p.h), holes: [], close: 0, area: [p.w * 0.7, p.h * 0.4] }; } },
   /* ---- round ornaments ---- */
   { id: 'orn-round', fam: 'orn-round', name: 'Round', base: 2.0, defaults: { d: 80, hole: true, holeD: 4.5 },
     params: [rng('d', 'Diameter', 40, 140), P_HOLE, P_HOLED],
@@ -1667,13 +1806,15 @@ function defaultState() {
     magnet: { mode: 'none', d: 10, depth: 2, auto: false },
     print: { preset: 'smart', first: 0.2, swap: 'ams', bed: 'bbl256', format: 'bambu', walls: 3, infill: 'auto', ironing: false, res: 'fine', speck: 0.2 },
     batch: { on: false, names: '', mode: 'files' },
+    puzzle: { auto: true, count: 48, cols: 8, rows: 6, style: 'classic', tab: 0.25, random: 0.5, seed: 1, gap: 0.2, relief: true },
+    box: boxDefaults(),
     designId: null,
     mode: 'layer', turn: false, scaleDesign: true,
     full: { palette: [{ c: '#161616', h: 0 }, { c: '#f4f4ef', h: 5 }, { c: '#c12e1f', h: 5 }, { c: '#00ae42', h: 5 }], flat: false, snap: true, rimPc: 1 },
     els: [
       elDefaults({ type: 'text', text: 'MERRY CHRISTMAS', font: 'Mountains of Christmas', size: 7.5, spacing: 0.02, curve: 0.5, thicken: 0.15, x: 0, y: -23 }),
       elDefaults({ type: 'shape', shape: 'snowflake', x: 0, y: 1, w: 30, h: 30 }),
-      elDefaults({ type: 'text', text: '2026', font: 'Fredoka', size: 9, spacing: 0.06, x: 0, y: 25 }),
+      elDefaults({ type: 'text', text: THIS_YEAR, font: 'Fredoka', size: 9, spacing: 0.06, x: 0, y: 25 }),
     ],
   };
 }
@@ -1706,7 +1847,7 @@ function layerPlan() {
   const plan = { pr, FL, lb, lw, nB, baseH, nW, whiteH, total: baseH + whiteH, swapLayer: nB + 1, swapZ: baseH + lw, tau: Math.max(0.02, S.colors.td / 15),
     acc, kA, tauA: Math.max(0.02, (S.accent ? S.accent.td : 2.5) / 15), swap2Layer: nB + kA + 1, swap2Z: baseH + (kA + 1) * lw, full };
   const m = S.magnet || { mode: 'none' };
-  plan.magnet = m.mode !== 'none';
+  plan.magnet = m.mode !== 'none' && !isPuzzle();
   if (plan.magnet) {
     const L = m.depth <= FL ? 1 : Math.ceil((m.depth - FL) / lb - 1e-6) + 1;
     plan.mz = FL + (L - 1) * lb; plan.mLayer = L; plan.magnetOK = plan.mz <= baseH - lb * 1.5;
@@ -1727,20 +1868,23 @@ const rgbCss = (c) => `rgb(${c.map(v => Math.round(v)).join(',')})`;
 
 /* ---------------- persistence ---------------- */
 const LS_KEY = 'jakebitt.layerart.v1';
+const AUTOSAVE_ID = '__autosave';
 let saveTimer = 0, saveWarned = false;
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLocal, 700); }
 function usedImageKeys() { return new Set(S.els.filter(e => e.type === 'image').map(e => e.img)); }
 function imagesFor(keys) { const o = {}; keys.forEach(k => { if (IMG[k]) o[k] = IMG[k].src; }); return o; }
 function saveLocal() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ S, imgs: imagesFor(usedImageKeys()) })); }
-  catch (e) {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ S: Object.assign({}, S, { els: S.els.filter(x => x.type !== 'image') }), imgs: {} })); } catch (e2) { /* unavailable */ }
-    if (!saveWarned) { saveWarned = true; toast('Images are too big for quick autosave. Use My designs or Save to keep them.'); }
-  }
+  const data = { S, imgs: imagesFor(usedImageKeys()) };
+  try { localStorage.setItem(LS_KEY, JSON.stringify(data)); return; } catch (e) { /* too big for quick storage: use the browser database */ }
+  try { localStorage.removeItem(LS_KEY); } catch (e) { /* unavailable */ }
+  DB.put({ id: AUTOSAVE_ID, name: S.name, updated: Date.now(), data: JSON.parse(JSON.stringify(data)) })
+    .then(() => { try { localStorage.setItem(LS_KEY, '{"inDb":true}'); } catch (e) { /* unavailable */ } })
+    .catch(() => { if (!saveWarned) { saveWarned = true; toast('This browser is blocking autosave. Use Save project file to keep your work.'); } });
 }
 async function loadLocal() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { data = null; }
+  if (!data || data.inDb) { try { const rec = await DB.get(AUTOSAVE_ID); if (rec && data) data = rec.data; } catch (e) { data = null; } }
   if (!data || !data.S || !Array.isArray(data.S.els)) return false;
   await restoreImages(data.imgs || {});
   S = migrate(data.S);
@@ -1755,6 +1899,7 @@ function migrate(s) {
   out.print = Object.assign({}, d.print, s.print || {});
   out.batch = Object.assign({}, d.batch, s.batch || {});
   out.full = Object.assign({}, d.full, s.full || {});
+  out.puzzle = Object.assign({}, d.puzzle, s.puzzle || {}); out.box = Object.assign({}, d.box, s.box || {});
   if (!Array.isArray(out.full.palette) || out.full.palette.length < 2) out.full.palette = d.full.palette;
   out.full.palette = out.full.palette.slice(0, 8).map(p => ({ c: /^#[0-9a-f]{6}$/i.test(p.c) ? p.c : '#888888', h: clamp(p.h | 0, 0, 40) }));
   if (out.mode !== 'full') out.mode = 'layer';
@@ -1806,13 +1951,17 @@ function otsu(s) {
   for (let i = 0; i < 64; i++) { wB += hist[i]; if (!wB) continue; const wF = total - wB; if (!wF) break; sumB += i * hist[i]; const mB = sumB / wB, mF = (sum - sumB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; thr = i; } }
   return clamp((thr + 0.5) / 64, 0.15, 0.85);
 }
-async function importImageFile(file) {
-  if (!file) return;
-  if (file.type && !/^image\//.test(file.type)) { toast('That file is not an image. Try PNG, JPG, WebP or SVG.'); return; }
+async function readImageFile(file) {
+  if (!file) return null;
+  if (file.type && !/^image\//.test(file.type)) { toast('That file is not an image. Try PNG, JPG, WebP or SVG.'); return null; }
   const url = URL.createObjectURL(file);
-  try { const img = await loadImg(url); const key = 'img_' + uid(); addImageElement(key, registerImage(key, img), file.name); }
-  catch (e) { toast('Couldn’t read that image. Try PNG, JPG, WebP or SVG.'); }
+  try { const img = await loadImg(url), key = 'img_' + uid(); return { key, im: registerImage(key, img) }; }
+  catch (e) { toast('Couldn’t read that image. Try PNG, JPG, WebP or SVG.'); return null; }
   finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+async function importImageFile(file) {
+  if (isPuzzle() && !S.els.some(e => e.type === 'image')) return puzzleFromFile(file);
+  const got = await readImageFile(file); if (got) addImageElement(got.key, got.im, file.name);
 }
 function addImageElement(key, im, fileName, extra) {
   const a = analyzeImage(im);
@@ -1820,7 +1969,7 @@ function addImageElement(key, im, fileName, extra) {
   let w = aw * 0.78; if (w * asp > ah * 0.78) w = ah * 0.78 / asp;
   const el = elDefaults(Object.assign({ type: 'image', img: key, name: (fileName || 'Image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40), x: g.designOffset[0], y: g.designOffset[1], w: r2(w), mode: a.photo ? 'photo' : 'stencil', raiseDark: a.raiseDark }, extra || {}));
   el.threshold = r2(otsu(stencilSource(im, el.raiseDark)));
-  S.els.push(el); selId = el.id;
+  S.els.push(el); pickNew(el);
   if (el.mode === 'photo') ensurePhotoDepth();
   structureChanged(); commit();
   if (!extra) toast(el.mode === 'photo' ? 'Added as shaded photo. Switch to Two-tone for logos.' : 'Added as two-tone art. Switch to Photo shading for pictures.');
@@ -2038,7 +2187,7 @@ function toneLevel(el, plan) { return clamp(Math.round((el.tone == null ? 1 : el
 function designBounds() {
   let b = [Infinity, Infinity, -Infinity, -Infinity];
   S.els.forEach(el => {
-    if (el.hidden || el.type === 'pattern') return;
+    if (el.hidden || el.cover || el.type === 'pattern') return;
     const bx = elementBox(el), a = (el.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
     [[bx[0], bx[1]], [bx[2], bx[1]], [bx[2], bx[3]], [bx[0], bx[3]]].forEach(([x, y]) => {
       const X = el.x + x * ca - y * sa, Y = el.y + x * sa + y * ca;
@@ -2087,7 +2236,7 @@ function pieceInfo() {
   return info;
 }
 function magnetSpots() {
-  const m = S.magnet; if (!m || m.mode === 'none') return [];
+  const m = S.magnet; if (!m || m.mode === 'none' || isPuzzle()) return [];
   const g = pieceInfo(), [aw, ah] = g.area, [ox, oy] = g.designOffset;
   let cx = ox, cy = oy;
   if (g.contour && g.bb) { cx = (g.bb[0] + g.bb[2]) / 2; cy = (g.bb[1] + g.bb[3]) / 2; }
@@ -2095,6 +2244,419 @@ function magnetSpots() {
   const dx = Math.max(m.d * 0.75, aw * 0.28), dy = Math.max(m.d * 0.75, ah * 0.28);
   if (m.mode === 'two') return aw >= ah ? [[cx - dx, cy], [cx + dx, cy]] : [[cx, cy - dy], [cx, cy + dy]];
   return [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]];
+}
+
+/* ---------------- Puzzles ----------------
+   A puzzle is a normal piece with cut lines through it. The cut is worked out once as smooth curves in mm
+   (makePuzzle), then the design view, the 3D model, the export and the box picture all use those same curves. */
+const isPuzzle = () => !!tplById(S.template).puzzle;
+const CUT_STYLES = [['classic', 'Classic'], ['wavy', 'Wavy'], ['angular', 'Angular']];
+const PIECE_COUNTS = [12, 24, 48, 70, 108, 150, 200, 300];
+const PZ_EXT = 3; // mm the cuts run past the outline so edge pieces always separate
+function seeded(seed) { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function puzzleGrid(pz, W, H, fill) {
+  if (!pz.auto) return [clamp(pz.cols | 0, 1, 40), clamp(pz.rows | 0, 1, 40)];
+  const n = pz.count / clamp(fill || 1, 0.3, 1); let best = [1, 1], bs = 1e9;
+  const c0 = Math.sqrt(n * W / H);
+  for (let c = Math.max(1, Math.floor(c0) - 2); c <= Math.min(40, Math.ceil(c0) + 2); c++) for (const r of [Math.floor(n / c), Math.ceil(n / c)]) {
+    if (r < 1 || r > 40) continue;
+    const s = Math.abs(c * r - n) / n * 2 + Math.abs(Math.log((W / c) / (H / r))); if (s < bs) { bs = s; best = [c, r]; }
+  }
+  return best;
+}
+function bezierInto(out, p0, p1, p2, p3, n) { for (let i = 1; i <= n; i++) { const t = i / n, m = 1 - t; out.push([m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0], m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1]]); } }
+/* one side of a piece in local coordinates: runs from (0,0) to (L,0), knob centred at c, t = knob scale (knob is 2.5t tall) */
+function sideCurve(style, L, c, t, rnd, rough) {
+  const out = [[0, 0]], j = (k) => (rnd() * 2 - 1) * k;
+  if (!t) { const b = style === 'wavy' ? j(0.05 * L) : 0; bezierInto(out, [0, 0], [L * 0.33, b], [L * 0.67, -b], [L, 0], 14); return { pts: out, knob: [] }; }
+  let knob;
+  if (style === 'angular') {
+    const raw = [[0, 0], [c - 0.95 * t, 0], [c - 1.75 * t, 2.35 * t], [c + 1.75 * t, 2.35 * t], [c + 0.95 * t, 0], [L, 0]], r = 0.4 * t;
+    for (let i = 1; i < raw.length - 1; i++) {
+      const a = raw[i - 1], b = raw[i], d = raw[i + 1], la = Math.hypot(a[0] - b[0], a[1] - b[1]), ld = Math.hypot(d[0] - b[0], d[1] - b[1]), k = Math.min(r, la * 0.45, ld * 0.45);
+      const s = [b[0] + (a[0] - b[0]) / la * k, b[1] + (a[1] - b[1]) / la * k], e = [b[0] + (d[0] - b[0]) / ld * k, b[1] + (d[1] - b[1]) / ld * k];
+      out.push(s); bezierInto(out, s, b, b, e, 5);
+    }
+    out.push([L, 0]); knob = [];
+    for (let i = 1; i < out.length; i++) { const a = out[i - 1], b = out[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (0.35 * t)); for (let m = 0; m < n; m++) { const y = a[1] + (b[1] - a[1]) * m / n; if (y > 0.1 * t) knob.push([a[0] + (b[0] - a[0]) * m / n, y]); } }
+  } else {
+    const wv = style === 'wavy', bow = wv ? 0.13 * L : 0.05 * L, a = j(bow * (0.35 + rough)), e = j(bow * (0.35 + rough)), d = j(0.35 * t * rough), k = 1 + j(0.12 * rough);
+    const P3 = [c - t, t], P6 = [c + t, t], P4 = [c - 2 * t * k, 3 * t], P5 = [c + 2 * t * k, 3 * t], dip = [c + d, -t * (wv ? 0.75 : 1)];
+    bezierInto(out, [0, 0], [c * 0.42, a], [dip[0], dip[1]], P3, 14); const s0 = out.length - 3;
+    bezierInto(out, P3, P4, P5, P6, 18); const s1 = out.length + 2;
+    bezierInto(out, P6, [dip[0], dip[1]], [c + (L - c) * 0.58, e], [L, 0], 14);
+    knob = out.slice(s0, s1);
+  }
+  return { pts: out, knob };
+}
+/* g: {solids, ext:[x0,y0,x1,y1]} → {cuts, path, pieces, cols, rows, cellW, cellH, plain} */
+function makePuzzle(g, pz, q) {
+  if (q) return cutOnce(g, pz, q);
+  let best = null; // recount the pieces after every cut; if two ever run together, calm the cut down and try again
+  for (const [k, m, sh] of [[1, 1, 0], [0.94, 0.8, 0], [1, 0.9, 0.13], [0.94, 0.8, -0.13], [0.86, 0.5, 0.2], [0.86, 0.5, -0.2], [0.78, 0.2, 0], [0.74, 0, 0.13]]) {
+    const L = cutOnce(g, Object.assign({}, pz, { tab: (pz.tab || 0.25) * k, random: (pz.random == null ? 0.5 : pz.random) * m, slide: sh }));
+    if (!best || L.off < best.off) best = L; if (!L.off) break;
+  }
+  return best;
+}
+function cutOnce(g, pz, q) {
+  const check = !q;
+  const [x0, y0, x1, y1] = g.ext, W0 = x1 - x0, H0 = y1 - y0, pad = 2;
+  q = q || clamp(Math.sqrt(500000 / (W0 * H0)), 1.5, 4);
+  const W = Math.ceil((W0 + pad * 2) * q), H = Math.ceil((H0 + pad * 2) * q), N = W * H, ox = x0 - pad, oy = y0 - pad;
+  const sc = mkCanvas(W, H), sx = ctxOf(sc); sx.fillStyle = '#000'; sx.fillRect(0, 0, W, H); sx.setTransform(q, 0, 0, q, -ox * q, -oy * q); sx.fillStyle = '#fff'; g.solids.forEach(p => sx.fill(p));
+  const F = readRed(sc), ins = new Uint8Array(N); let cnt = 0, bx0 = W, bx1 = 0, by0 = H, by1 = 0;
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (F[i] >= 0.5) { ins[i] = 1; cnt++; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+  const dist = LACore.edt(ins, W, H), areaMM = cnt / (q * q);
+  const distAt = (x, y) => { const i = Math.floor((x - ox) * q), j = Math.floor((y - oy) * q); return i < 0 || j < 0 || i >= W || j >= H ? 0 : dist[j * W + i] / q; };
+  const [cols, rows] = puzzleGrid(pz, W0, H0, areaMM / (W0 * H0)), cw = W0 / cols, ch = H0 / rows, cell = Math.min(cw, ch);
+  const rnd = seeded((pz.seed | 0) + 1), rough = clamp(pz.random == null ? 0.5 : pz.random, 0, 1), vj = rough * (pz.style === 'wavy' ? 0.13 : 0.09);
+  const V = []; for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) V.push([x0 + i * cw + (i > 0 && i < cols ? (rnd() * 2 - 1) * vj * cell : 0), y0 + j * ch + (j > 0 && j < rows ? (rnd() * 2 - 1) * vj * cell + (pz.slide || 0) * ch : 0)]);
+  const vat = (i, j) => V[j * (cols + 1) + i];
+  const placedKnobs = []; let plain = 0;
+  const lines = []; // straight run of every side, so knobs can keep clear of the sides around them
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { if (i < cols && j > 0 && j < rows) lines.push([vat(i, j), vat(i + 1, j)]); if (j < rows && i > 0 && i < cols) lines.push([vat(i, j), vat(i, j + 1)]); }
+  const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t); };
+  const side = (A, B) => {
+    const L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uy = (B[1] - A[1]) / L, f0 = rnd() < 0.5 ? 1 : -1, shift = (rnd() * 2 - 1) * 0.09 * rough;
+    const world = (pts, f) => pts.map(([d, h]) => [A[0] + ux * d - uy * h * f, A[1] + uy * d + ux * h * f]);
+    // longest stretch of this side that is actually inside the shape
+    let s0 = 0, s1 = 0, rs = -1; const ns = 40;
+    for (let k = 0; k <= ns; k++) { const d = L * k / ns, on = distAt(A[0] + ux * d, A[1] + uy * d) > 0; if (on && rs < 0) rs = d; if (rs >= 0 && (!on || k === ns)) { if (d - rs > s1 - s0) { s0 = rs; s1 = d; } rs = -1; } }
+    const run = s1 - s0; if (run <= 0) return { pts: [A, B] };
+    const mid = (s0 + s1) / 2, t0 = clamp(pz.tab || 0.25, 0.12, 0.34) * cell / 2.5, wall = Math.max(1.4, cell * 0.06);
+    const spots = run > L * 0.97 ? [L * (0.5 + shift), L * 0.5, L * 0.42, L * 0.58] : [mid, s0 + run * 0.38, s0 + run * 0.62];
+    for (const k of [1, 0.84, 0.7]) {
+      const t = t0 * k; if (t < 0.75 && k < 1) break; if (run < t * 5.2) continue;
+      for (const c of spots) for (const f of [f0, -f0]) {
+        if (c < t * 2.4 || c > L - t * 2.4) continue;
+        const cv = sideCurve(pz.style, L, c, t, rnd, rough), kn = world(cv.knob, f);
+        if (kn.some(p => distAt(p[0], p[1]) < wall)) continue;
+        const cx = A[0] + ux * c, cy = A[1] + uy * c, room = wall + (pz.style === 'angular' ? 0 : pz.style === 'wavy' ? 0.05 * cell : 0.02 * cell);
+        if (lines.some(l => l[0] !== A && l[1] !== B && Math.abs(l[0][0] - cx) < cell * 2.2 && Math.abs(l[0][1] - cy) < cell * 2.2 && kn.some(p => segDist(p, l[0], l[1]) < room)) || lines.some(l => ((l[0] === A) !== (l[1] === B)) && kn.some(p => segDist(p, l[0], l[1]) < room))) continue;
+        if (placedKnobs.some(o => Math.hypot(o.c[0] - cx, o.c[1] - cy) < cell * 1.6 && o.p.some(p => kn.some(r => Math.hypot(p[0] - r[0], p[1] - r[1]) < wall)))) continue;
+        placedKnobs.push({ c: [cx, cy], p: kn }); return { pts: world(cv.pts, f), knob: true };
+      }
+    }
+    plain++; return { pts: world(sideCurve(pz.style, L, 0, 0, rnd, rough).pts, f0) };
+  };
+  const hz = [], vt = []; // hz[j][i]: side between rows j-1 and j; vt[j][i]: side between columns i-1 and i
+  for (let j = 0; j <= rows; j++) { hz.push([]); for (let i = 0; i < cols; i++) hz[j].push(j > 0 && j < rows ? side(vat(i, j), vat(i + 1, j)) : null); }
+  for (let j = 0; j < rows; j++) { vt.push([]); for (let i = 0; i <= cols; i++) vt[j].push(i > 0 && i < cols ? side(vat(i, j), vat(i, j + 1)) : null); }
+  // run every cut past the outline
+  for (let j = 1; j < rows; j++) { if (hz[j][0]) hz[j][0].pts.unshift([x0 - PZ_EXT, vat(0, j)[1]]); if (hz[j][cols - 1]) hz[j][cols - 1].pts.push([x1 + PZ_EXT, vat(cols, j)[1]]); }
+  for (let i = 1; i < cols; i++) { vt[0][i].pts.unshift([vat(i, 0)[0], y0 - PZ_EXT]); vt[rows - 1][i].pts.push([vat(i, rows)[0], y1 + PZ_EXT]); }
+  // which cell does every spot belong to
+  const lab = new Int32Array(N).fill(-1), E = PZ_EXT;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const P = [], add = (list, rev) => { if (rev) for (let k = list.length - 1; k >= 0; k--) P.push(list[k]); else for (const p of list) P.push(p); };
+    const xl = i ? null : x0 - E, xr = i < cols - 1 ? null : x1 + E, yt = j ? null : y0 - E, yb = j < rows - 1 ? null : y1 + E;
+    add(j ? hz[j][i].pts : [[xl == null ? vat(i, 0)[0] : xl, yt], [xr == null ? vat(i + 1, 0)[0] : xr, yt]]);
+    add(i < cols - 1 ? vt[j][i + 1].pts : [[xr, j ? vat(cols, j)[1] : yt], [xr, yb == null ? vat(cols, j + 1)[1] : yb]]);
+    add(j < rows - 1 ? hz[j + 1][i].pts : [[xl == null ? vat(i, rows)[0] : xl, yb], [xr == null ? vat(i + 1, rows)[0] : xr, yb]], true);
+    add(i ? vt[j][i].pts : [[xl, j ? vat(0, j)[1] : yt], [xl, yb == null ? vat(0, j + 1)[1] : yb]], true);
+    let mn = 1e9, mx = -1e9; for (const p of P) { if (p[1] < mn) mn = p[1]; if (p[1] > mx) mx = p[1]; }
+    for (let r = Math.max(0, Math.floor((mn - oy) * q)); r < Math.min(H, Math.ceil((mx - oy) * q)); r++) {
+      const y = oy + (r + 0.5) / q, xs = [];
+      for (let k = 0, m = P.length; k < m; k++) { const a = P[k], b = P[(k + 1) % m]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); }
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) { const c1 = Math.min(W - 1, Math.ceil((xs[k + 1] - ox) * q - 0.5) - 1); for (let c = Math.max(0, Math.ceil((xs[k] - ox) * q - 0.5)); c <= c1; c++) if (ins[r * W + c]) lab[r * W + c] = j * cols + i; }
+    }
+  }
+  // connected pieces, then fold slivers left by curved outlines into the neighbour they touch most
+  const comp = new Int32Array(N).fill(-1), area = [], Q = new Int32Array(N);
+  for (let s = 0; s < N; s++) {
+    if (lab[s] < 0 || comp[s] >= 0) continue;
+    const id = area.length, l = lab[s]; let qh = 0, qt = 0; Q[qt++] = s; comp[s] = id;
+    while (qh < qt) { const i = Q[qh++], x = i % W; if (x > 0 && lab[i - 1] === l && comp[i - 1] < 0) { comp[i - 1] = id; Q[qt++] = i - 1; } if (x < W - 1 && lab[i + 1] === l && comp[i + 1] < 0) { comp[i + 1] = id; Q[qt++] = i + 1; } if (i >= W && lab[i - W] === l && comp[i - W] < 0) { comp[i - W] = id; Q[qt++] = i - W; } if (i < N - W && lab[i + W] === l && comp[i + W] < 0) { comp[i + W] = id; Q[qt++] = i + W; } }
+    area.push(qt);
+  }
+  const nb = area.map(() => new Map()), par = area.map((_, i) => i), root = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const touch = (a, b) => { if (a < 0 || b < 0 || a === b) return; nb[a].set(b, (nb[a].get(b) || 0) + 1); nb[b].set(a, (nb[b].get(a) || 0) + 1); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (x < W - 1) touch(comp[i], comp[i + 1]); if (y < H - 1) touch(comp[i], comp[i + W]); }
+  const minPx = 0.42 * cw * ch * q * q; let live = area.length;
+  for (let guard = 0; guard < 4000; guard++) {
+    let m = -1; for (let i = 0; i < area.length; i++) if (par[i] === i && !nb[i].dead && area[i] < minPx && (m < 0 || area[i] < area[m])) m = i;
+    if (m < 0) break;
+    let to = -1, most = 0; nb[m].forEach((v, k) => { if (v > most) { most = v; to = k; } });
+    if (to < 0) { nb[m].dead = true; continue; }
+    par[m] = to; area[to] += area[m]; live--;
+    nb[m].forEach((v, k) => { nb[k].delete(m); if (k !== to) { nb[to].set(k, (nb[to].get(k) || 0) + v); nb[k].set(to, (nb[k].get(to) || 0) + v); } });
+  }
+  // keep only the stretches of each cut that separate two different pieces
+  const at = (x, y) => { const i = Math.floor((x - ox) * q), j = Math.floor((y - oy) * q); if (i < 0 || j < 0 || i >= W || j >= H) return -1; const c = comp[j * W + i]; return c < 0 ? -1 : root(c); };
+  const cuts = [], keepCut = (raw) => {
+    const pts = [raw[0]]; for (let k = 1; k < raw.length; k++) { const a = raw[k - 1], b = raw[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.8); for (let m = 1; m <= n; m++) pts.push([a[0] + (b[0] - a[0]) * m / n, a[1] + (b[1] - a[1]) * m / n]); }
+    const n = pts.length - 1, st = new Int8Array(n), o = 1.3 / q;
+    for (let k = 0; k < n; k++) { const a = pts[k], b = pts[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * o, ny = (b[0] - a[0]) / l * o, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, p = at(mx + nx, my + ny), r = at(mx - nx, my - ny); st[k] = p < 0 || r < 0 ? -1 : p !== r ? 1 : 0; }
+    for (const [v, w, len] of [[0, 1, 3], [1, 0, 4]]) for (let k = 0; k < n;) { let e = k; while (e < n && st[e] === st[k]) e++; if (st[k] === v && e - k < len && (k > 0 ? st[k - 1] === w : true) && (e < n ? st[e] === w : true) && (k > 0 || e < n)) for (let m = k; m < e; m++) st[m] = w; k = e; }
+    const on = new Uint8Array(n); for (let k = 0; k < n; k++) if (st[k] === 1) { on[k] = 1; for (const dir of [-1, 1]) for (let m = k + dir, s = 0; m >= 0 && m < n && st[m] === -1 && s < 6; m += dir) { on[m] = 1; if (distAt(pts[m][0], pts[m][1]) <= 0) s++; } }
+    for (let k = 0; k < n;) { if (!on[k]) { k++; continue; } let e = k; while (e < n && on[e]) e++; cuts.push(pts.slice(k, e + 1)); k = e; }
+  };
+  for (let j = 1; j < rows; j++) for (let i = 0; i < cols; i++) keepCut(hz[j][i].pts);
+  for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) keepCut(vt[j][i].pts);
+  // a cut that stops just short of a curved outline is carried on to the edge
+  const ends = []; cuts.forEach(c => ends.push([c, 0], [c, c.length - 1]));
+  ends.forEach(([c, i]) => {
+    let p = c[i]; const d0 = distAt(p[0], p[1]); if (d0 <= 0 || d0 > 3.5) return;
+    if (d0 > 1 && cuts.some(o => o !== c && o.some(r => Math.hypot(r[0] - p[0], r[1] - p[1]) < 0.12))) return;
+    const add = []; let d = d0;
+    for (let k = 0; k < 24 && d > 0; k++) { let bx = null, bd = 1e9; for (let a = 0; a < 16; a++) { const x = p[0] + Math.cos(a * TAU / 16) * 0.5, y = p[1] + Math.sin(a * TAU / 16) * 0.5, v = distAt(x, y); if (v < bd) { bd = v; bx = [x, y]; } } if (!bx || bd >= d) break; p = bx; d = bd; add.push(p); }
+    if (d > 0) return; const n = add.length, q0 = n > 1 ? add[n - 2] : c[i], l = Math.hypot(p[0] - q0[0], p[1] - q0[1]) || 1; add.push([p[0] + (p[0] - q0[0]) / l * 1.5, p[1] + (p[1] - q0[1]) / l * 1.5]);
+    if (i === 0) c.unshift(...add.reverse()); else c.push(...add);
+  });
+  const path = new Path2D(); cuts.forEach(c => c.forEach((p, k) => k ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1])));
+  let off = 0;
+  if (check) {
+    const v = Math.min(6, Math.sqrt(2.5e6 / ((W0 + 2) * (H0 + 2)))), w = Math.ceil((W0 + 2) * v), hh = Math.ceil((H0 + 2) * v), n = w * hh, vc = mkCanvas(w, hh), k = ctxOf(vc);
+    k.fillStyle = '#000'; k.fillRect(0, 0, w, hh); k.setTransform(v, 0, 0, v, (1 - x0) * v, (1 - y0) * v); k.fillStyle = '#fff'; g.solids.forEach(p => k.fill(p));
+    k.lineCap = k.lineJoin = 'round'; k.lineWidth = Math.max(0.25, 1.45 / v); k.stroke(path);
+    const d = k.getImageData(0, 0, w, hh).data, seen = new Uint8Array(n), S1 = new Int32Array(n), least = 0.27 * cw * ch * v * v; let found = 0;
+    for (let s = 0; s < n; s++) {
+      if (seen[s] || d[s * 4] < 128) continue; let qh = 0, qt = 0; S1[qt++] = s; seen[s] = 1;
+      while (qh < qt) { const i = S1[qh++], x = i % w; let o; if (x > 0 && !seen[o = i - 1] && d[o * 4] >= 128) { seen[o] = 1; S1[qt++] = o; } if (x < w - 1 && !seen[o = i + 1] && d[o * 4] >= 128) { seen[o] = 1; S1[qt++] = o; } if (i >= w && !seen[o = i - w] && d[o * 4] >= 128) { seen[o] = 1; S1[qt++] = o; } if (i < n - w && !seen[o = i + w] && d[o * 4] >= 128) { seen[o] = 1; S1[qt++] = o; } }
+      if (qt >= 4) { found++; if (qt < least) off++; }
+    }
+    off += Math.abs(found - live);
+  }
+  return { off, size: [(bx1 - bx0 + 1) / q, (by1 - by0 + 1) / q], cuts, path, pieces: live, cols, rows, cellW: cw, cellH: ch, plain };
+}
+let puzzleCache = { key: '', val: null };
+function puzzleKey() { const p = S.puzzle; return JSON.stringify([S.template, S.tp, S.turn, p.auto ? p.count : [p.cols, p.rows], p.style, p.tab, p.random, p.seed]); }
+function pieceExt(g) { g = g || pieceInfo(); return [g.bb[0] + 0.8, g.bb[1] + 0.8, g.bb[2] - 0.8, g.bb[3] - 0.8]; }
+function puzzleLayout() {
+  const key = puzzleKey(); if (puzzleCache.key === key) return puzzleCache.val;
+  const g = pieceInfo(), val = makePuzzle({ solids: g.solids, ext: pieceExt(g) }, S.puzzle);
+  puzzleCache = { key, val }; return val;
+}
+/* a copy of the base raster with the cuts taken out, `gap` mm wide */
+function cutBase(base, gap) {
+  const { W, H, x0, y0, pxmm } = base, c = mkCanvas(W, H), x = ctxOf(c), N = W * H;
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.setTransform(pxmm, 0, 0, pxmm, -x0 * pxmm, -y0 * pxmm);
+  x.strokeStyle = '#fff'; x.lineCap = x.lineJoin = 'round'; x.lineWidth = Math.max(gap, 1.3 / pxmm); x.stroke(puzzleLayout().path);
+  const K = readRed(c), cut = (A) => { const o = new Float32Array(N); for (let i = 0; i < N; i++) { const v = 1 - K[i]; o[i] = A[i] < v ? A[i] : v; } return o; };
+  const M0 = cut(base.M0);
+  return Object.assign({}, base, { M0, C: base.C === base.M0 ? M0 : cut(base.C), R: base.R ? cut(base.R) : null });
+}
+/* cut lines on a rendered picture: a dark line with a light edge, so it reads on black and on white */
+function strokeCuts(cx, path, pxmm, x0, y0, gap, strength) {
+  const w = Math.max(gap * pxmm, 1.1) / pxmm, s = strength == null ? 1 : strength, o = Math.max(w * 0.6, 0.7 / pxmm);
+  cx.save(); cx.setTransform(pxmm, 0, 0, pxmm, -x0 * pxmm, -y0 * pxmm); cx.globalCompositeOperation = 'source-atop'; cx.lineCap = cx.lineJoin = 'round'; cx.lineWidth = w;
+  cx.translate(o, o); cx.strokeStyle = `rgba(255,255,255,${0.34 * s})`; cx.stroke(path); cx.translate(-o, -o); cx.strokeStyle = `rgba(0,0,0,${0.85 * s})`; cx.stroke(path); cx.restore();
+}
+
+/* the picture that fills the puzzle */
+const puzzlePic = () => S.els.find(e => e.type === 'image' && e.cover) || S.els.find(e => e.type === 'image') || null;
+function coverSize(el) { const im = IMG[el.img], x = pieceExt(), W = x[2] - x[0] + 0.6, H = x[3] - x[1] + 0.6; return im ? Math.max(W, H * im.w / im.h) : W; }
+function keepCovered(el) {
+  const im = IMG[el.img]; if (!im) return; const x = pieceExt(), W = x[2] - x[0] + 0.6, H = x[3] - x[1] + 0.6;
+  el.w = r2(Math.max(el.w, coverSize(el)) + 0.004); const eh = el.w * im.h / im.w, cx = (x[0] + x[2]) / 2, cy = (x[1] + x[3]) / 2, mx = Math.max(0, (el.w - W) / 2), my = Math.max(0, (eh - H) / 2);
+  el.x = r2(clamp(el.x, cx - mx, cx + mx)); el.y = r2(clamp(el.y, cy - my, cy + my));
+}
+function coverFit(el) { const x = pieceExt(); el.cover = true; el.rot = 0; el.mask = 'none'; el.w = 0; el.x = (x[0] + x[2]) / 2; el.y = (x[1] + x[3]) / 2; keepCovered(el); }
+/* stretch the picture's darkest and brightest areas to full black and white, and lift dark photos a little */
+function autoContrast(el) {
+  const im = IMG[el.img]; if (!im) return;
+  const hs = new Float64Array(256); let n = 0; for (let i = 0; i < im.lum.length; i++) if (im.alpha[i] > 0.5) { hs[clamp(Math.round((el.invert ? 1 - im.lum[i] : im.lum[i]) * 255), 0, 255)]++; n++; }
+  if (!n) return; const pc = (f) => { let a = 0; for (let i = 0; i < 256; i++) { a += hs[i]; if (a >= n * f) return i / 255; } return 1; };
+  let lo = pc(0.012), hi = pc(0.985); if (hi - lo < 0.1) { lo = 0; hi = 1; }
+  el.bp = r2(clamp(lo, 0, 0.6)); el.wp = r2(clamp(hi, el.bp + 0.15, 1));
+  const m = clamp((pc(0.5) - el.bp) / (el.wp - el.bp), 0.05, 0.95); el.mid = r2(clamp(-Math.log2(Math.log(0.46) / Math.log(m)) / 1.6 * 0.6, -0.45, 0.55));
+}
+function setPuzzlePicture(key, im, name) {
+  const old = S.els.find(e => e.type === 'image' && e.cover);
+  const el = elDefaults({ type: 'image', img: key, name: (name || 'Picture').replace(/\.[a-z0-9]+$/i, '').slice(0, 40), mode: old ? old.mode : 'photo', raiseDark: false, w: 40, clean: 3, detail: 0.9 });
+  el.threshold = r2(otsu(stencilSource(im, false))); autoContrast(el);
+  if (old) S.els[S.els.indexOf(old)] = el; else S.els.unshift(el);
+  // tall photo, tall puzzle
+  if (S.tp.w && S.tp.h) { const x = pieceExt(), a = (x[2] - x[0]) / (x[3] - x[1]), b = im.w / im.h; if (Math.abs(Math.log(b)) > 0.08 && Math.abs(Math.log(a)) > 0.08 && (a > 1) !== (b > 1)) { S.els.splice(S.els.indexOf(el), 1); el.cover = true; S.els.unshift(el); setTurn(!S.turn); } }
+  coverFit(el); if (el.mode === 'photo' && !isFull()) ensurePhotoDepth();
+  selId = null; inspTab = sideTab = 'piece'; structureChanged(); commit();
+}
+async function puzzleFromFile(file) {
+  const got = await readImageFile(file); if (!got) return;
+  if (!isPuzzle()) startPuzzle();
+  setPuzzlePicture(got.key, got.im, file.name); showPane('settings');
+  toast('Your picture is on the puzzle. Drag it to move it around.');
+}
+function startPuzzle() {
+  const t = tplById('pz-rect'), keepPrint = S.print, d = defaultState();
+  S = Object.assign(d, { name: 'Photo puzzle', template: t.id, tp: Object.assign({}, t.defaults), baseMM: t.base, whiteMM: 0.96, rim: 0, margin: 0, keepEdge: { rim: 1.6, margin: 1 }, els: [], print: keepPrint });
+  selId = null; inspTab = sideTab = 'piece'; view.fitted = false; three.framed = false; afterLoad(); commit();
+}
+function puzzleChanged() { puzzleCache.key = ''; invalidate(); refreshThumbs(); refreshPuzzleCount(); }
+function refreshPuzzleCount() {
+  const L = puzzleLayout(), c = $('#pzCount'), n = $('#pzNote'), small = Math.min(L.cellW, L.cellH);
+  if (c) c.textContent = String(L.pieces); if (n) n.textContent = `${L.cols} across × ${L.rows} down, about ${L.cellW.toFixed(0)} × ${L.cellH.toFixed(0)} mm each`;
+  const w = $('#pzWarn'); if (w) w.hidden = small >= 11.5;
+  document.querySelectorAll('#pzCounts .chip').forEach(b => b.setAttribute('aria-pressed', String(S.puzzle.auto && S.puzzle.count === +b.dataset.n)));
+  [['#pzCols', L.cols], ['#pzRows', L.rows]].forEach(([s, v]) => { const o = $(s); if (o) o.textContent = v; });
+}
+function pictureCard() {
+  const el = puzzlePic(), box = h('div', { class: 'card pic-card' });
+  const pick = h('button', { class: 'btn small' + (el ? '' : ' primary'), type: 'button', id: 'pzPick', onclick: () => $('#pzFile').click() }, el ? 'Change picture' : 'Upload a picture');
+  if (!el) { box.append(h('div', { class: 'lname' }, 'Start with a picture'), h('p', { class: 'hint', style: 'margin:0' }, 'It fills the puzzle and turns black and white for you.'), pick); return box; }
+  const im = IMG[el.img], th = h('canvas', { width: 112, height: 88, 'aria-hidden': 'true' }), x = th.getContext('2d');
+  if (im) { const k = Math.max(112 / im.w, 88 / im.h); x.drawImage(im.canvas, (112 - im.w * k) / 2, (88 - im.h * k) / 2, im.w * k, im.h * k); }
+  box.append(h('div', { class: 'pic-row' }, th, h('div', { class: 'pic-act' }, pick,
+    h('button', { class: 'btn small', type: 'button', id: 'pzAdjust', onclick: () => { selId = el.id; selectionChanged(); } }, 'Adjust'))));
+  if (isFull()) return box;
+  box.append(segCtl('Black & white look', [['photo', 'Shaded grays'], ['stencil', 'Pure black & white']], () => el.mode, v => { el.mode = v; if (v === 'photo') ensurePhotoDepth(); else { el.raiseDark = false; el.threshold = r2(otsu(stencilSource(im, false))); } structureChanged(); commit(); }, 'pzLook'));
+  if (el.mode === 'photo') {
+    box.append(slider('pzBright', 'Brightness', -1, 1, 0.01, () => el.mid, v => { el.mid = v; }, v => (v > 0 ? '+' : '') + Math.round(v * 100)));
+    box.append(h('div', { class: 'grid2' }, h('button', { class: 'btn small', type: 'button', onclick: () => { autoContrast(el); buildInspector(); invalidate(); commit(); } }, 'Auto contrast'), h('button', { class: 'btn small', type: 'button', onclick: () => { coverFit(el); buildInspector(); invalidate(); commit(); } }, 'Fill puzzle')));
+  } else box.append(slider('pzThr', 'How much turns white', 0.05, 0.95, 0.01, () => 1 - el.threshold, v => { el.threshold = 1 - v; }, v => Math.round(v * 100) + '%'));
+  return box;
+}
+function piecesSection(body, sec) {
+  const p = S.puzzle, L = puzzleLayout();
+  sec('Pieces');
+  body.append(h('div', { class: 'pz-count' }, h('b', { id: 'pzCount' }, L.pieces), h('span', null, h('span', { class: 'lname' }, 'pieces'), h('span', { class: 'hint', id: 'pzNote' }))));
+  const row = h('div', { class: 'chips', id: 'pzCounts', role: 'group', 'aria-label': 'Number of pieces' });
+  PIECE_COUNTS.forEach(n => row.append(h('button', { class: 'chip', type: 'button', 'data-n': n, onclick: () => { p.auto = true; p.count = n; puzzleChanged(); commit(); } }, n)));
+  body.append(row);
+  const nudge = (dc, dr) => { const l = puzzleLayout(); p.cols = clamp(l.cols + dc, 2, 40); p.rows = clamp(l.rows + dr, 2, 40); p.auto = false; };
+  const st = (id, label, dc, dr) => h('div', { class: 'field' }, h('span', { class: 'label' }, label), stepperCtl(id, () => dc ? puzzleLayout().cols : puzzleLayout().rows, () => nudge(dc, dr), () => nudge(-dc, -dr), () => { puzzleChanged(); commit(); }));
+  body.append(h('div', { class: 'grid2' }, st('pzCols', 'Across', 1, 0), st('pzRows', 'Down', 0, 1)));
+  body.append(h('div', { class: 'warn-note', id: 'pzWarn' }, 'These pieces are under 12 mm. They get fiddly to print and pull apart. Use fewer pieces or a bigger puzzle.'));
+  sec('Cut');
+  body.append(segCtl('Piece style', CUT_STYLES, () => p.style, v => { p.style = v; puzzleChanged(); commit(); }, 'pzStyle'));
+  body.append(slider('pzTab', 'Knob size', 0.17, 0.32, 0.01, () => p.tab, v => { p.tab = v; }, v => v < 0.215 ? 'Small' : v > 0.275 ? 'Big' : 'Medium', { onInput: puzzleChanged }));
+  body.append(slider('pzRand', 'Randomness', 0, 1, 0.05, () => p.random, v => { p.random = v; }, v => v ? Math.round(v * 100) + '%' : 'Even', { onInput: puzzleChanged }));
+  body.append(h('button', { class: 'btn small', type: 'button', id: 'pzShuffle', onclick: () => { p.seed = 1 + Math.floor(Math.random() * 99999); puzzleChanged(); commit(); } }, 'Shuffle the cut'));
+  body.append(slider('pzGap', 'Space between pieces', 0.12, 0.5, 0.01, () => p.gap, v => { p.gap = v; }, v => `${v.toFixed(2)} mm · ${v < 0.17 ? 'tight' : v > 0.27 ? 'loose' : 'snug'}`));
+  body.append(switchCtl('pzRelief', 'Trim the first layer so pieces don’t fuse', () => p.relief, v => { p.relief = v; invalidate(); commit(); }));
+}
+
+/* ---------------- Box picture (the picture on the back of the box) ---------------- */
+const BOX_SIZES = [['4x6', '4 × 6″', 4, 6], ['5x7', '5 × 7″', 5, 7], ['8x10', '8 × 10″', 8, 10], ['letter', 'Letter 8.5 × 11″', 8.5, 11]];
+const BOX_THEMES = [{ n: 'Midnight', c: '#141922', f: '#f3f5f7', a: '#9bd7ff' }, { n: 'White', c: '#ffffff', f: '#15181d', a: '#5a6472' }, { n: 'Red', c: '#8f1d24', f: '#fff6ee', a: '#ffd9a0' }, { n: 'Green', c: '#17442f', f: '#f4f6ec', a: '#e8c98a' }, { n: 'Blue', c: '#1d3a6b', f: '#f3f6fb', a: '#a9d0ff' }, { n: 'Kraft', c: '#c9a679', f: '#2b1f14', a: '#5c4020' }];
+function boxDefaults() { return { layout: 'box', size: '5x7', tall: null, look: 'smooth', lines: true, loose: true, title: '', note: '', theme: 0 }; }
+function niceInch(mm) { const v = mm / 25.4, q = Math.round(v * 4) / 4; return String(Math.abs(v - q) < 0.045 ? q : Math.round(v * 10) / 10); }
+function toneCanvas(el) {
+  const im = IMG[el.img], n = im.w * im.h, cv = mkCanvas(im.w, im.h), x = cv.getContext('2d'), id = x.createImageData(im.w, im.h), d = id.data, a = hexToRgb(baseHex()), b = hexToRgb(topHex());
+  const bp = Math.min(el.bp, el.wp - 0.02), span = Math.max(0.02, el.wp - bp), gam = Math.pow(2, -el.mid * 1.6);
+  for (let i = 0, j = 0; i < n; i++, j += 4) { let v = el.invert ? 1 - im.lum[i] : im.lum[i]; v = Math.pow(clamp((v - bp) / span, 0, 1), gam); for (let c = 0; c < 3; c++) d[j + c] = a[c] + (b[c] - a[c]) * v; d[j + 3] = im.alpha[i] * 255; }
+  x.putImageData(id, 0, 0); return cv;
+}
+/* the finished puzzle on a clear background, without cut lines */
+function puzzleArt(look, pxmm) {
+  const photo = S.els.some(e => e.type === 'image' && e.mode === 'photo' && !e.hidden && !e.cut);
+  if (look === 'printed' || !photo || (isFull() && look === 'smooth')) { const r = renderPiece(pxmm, { noCuts: true }); baseCache.key = ''; return { c: r.canvas, x0: r.base.x0, y0: r.base.y0 }; }
+  const base = buildBase(pxmm), plan = layerPlan(), { W, H, x0, y0, M0 } = base; baseCache.key = '';
+  const c = mkCanvas(W, H), x = c.getContext('2d'), tf = (k) => k.setTransform(pxmm, 0, 0, pxmm, -x0 * pxmm, -y0 * pxmm);
+  x.fillStyle = baseHex(); x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+  const stamp = (m, col) => { const k = m.getContext('2d'), id = k.getImageData(0, 0, W, H), d = id.data, rgb = hexToRgb(col); for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i]; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; } k.putImageData(id, 0, 0); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(m, 0, 0); x.restore(); };
+  for (const el of S.els) {
+    if (el.hidden) continue;
+    if (el.type === 'image' && el.mode === 'photo' && !el.cut && IMG[el.img]) {
+      const src = look === 'color' ? IMG[el.img].canvas : toneCanvas(el), hh = el.w * src.height / src.width, mp = maskPath(el.mask, el.w, hh);
+      x.save(); tf(x); x.translate(el.x, el.y); x.rotate((el.rot || 0) * Math.PI / 180); if (mp) x.clip(mp); if (el.flip) x.scale(-1, 1); x.drawImage(src, -el.w / 2, -hh / 2, el.w, hh); x.restore(); continue;
+    }
+    const m = mkCanvas(W, H), k = m.getContext('2d', { willReadFrequently: true }); k.fillStyle = '#000'; k.fillRect(0, 0, W, H); tf(k); k.globalCompositeOperation = 'lighten'; drawElement(k, el, plan, pxmm);
+    stamp(m, isFull() ? pal()[effPc(el)].c : el.cut ? baseHex() : topHex());
+  }
+  if (base.R) { const m = mkCanvas(W, H); writeGray(m, base.R); stamp(m, isFull() ? pal()[clamp(S.full.rimPc | 0, 0, pal().length - 1)].c : topHex()); }
+  const mk = mkCanvas(W, H), kx = mk.getContext('2d'), id = kx.createImageData(W, H); for (let i = 0; i < M0.length; i++) id.data[i * 4 + 3] = M0[i] * 255; kx.putImageData(id, 0, 0);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0); x.globalCompositeOperation = 'source-over';
+  return { c, x0, y0 };
+}
+let outlineCache = { key: '', val: null };
+function pieceOutlines() { // every piece as a polygon in mm, for drawing loose pieces
+  const key = puzzleKey(); if (outlineCache.key === key) return outlineCache.val;
+  const x = pieceExt(), px = clamp(Math.sqrt(1.2e6 / ((x[2] - x[0]) * (x[3] - x[1]))), 2.5, 6), b = buildBase(px), k = cutBase(b, 0.45); baseCache.key = '';
+  const val = LACore.fieldToPolygons(k.M0, k.W, k.H, { sx: 1 / px, tx: k.x0, sy: 1 / px, ty: k.y0 }, { tolPx: 0.2, minArea: 4 }).map(p => ({ ring: p.outer, bb: p.bb, area: p.area }));
+  outlineCache = { key, val }; return val;
+}
+let artCache = { key: '', val: null };
+function cachedArt(look, pxmm) { const key = snapshotDesign() + look + pxmm.toFixed(2); if (artCache.key !== key) artCache = { key, val: puzzleArt(look, pxmm) }; return artCache.val; }
+function snapshotDesign() { const { box, name, print, ...r } = S; return JSON.stringify(r); }
+function boxDims() { const b = S.box, z = BOX_SIZES.find(s => s[0] === b.size) || BOX_SIZES[1], x = pieceExt(), tall = b.tall == null ? (x[3] - x[1]) > (x[2] - x[0]) * 1.02 : b.tall; return { w: tall ? z[2] : z[3], h: tall ? z[3] : z[2], tall }; }
+function drawBox(dpi) {
+  const b = S.box, D = boxDims(), W = Math.round(D.w * dpi), H = Math.round(D.h * dpi), U = Math.min(W, H) / 100, th = BOX_THEMES[b.theme] || BOX_THEMES[0];
+  const c = mkCanvas(W, H), x = c.getContext('2d'); x.fillStyle = th.c; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; x.textBaseline = 'alphabetic';
+  const e = pieceExt(), pw = e[2] - e[0], ph = e[3] - e[1], L = puzzleLayout(), M = 6 * U, F = (wt, s, f) => `${wt} ${s}px ${f || '"DM Sans"'}, "DM Sans", system-ui, sans-serif`, disp = '"Bricolage Grotesque"';
+  const fitText = (t, wt, s, maxW, f) => { x.font = F(wt, s, f); const w = x.measureText(t).width; if (w > maxW) { s *= maxW / w; x.font = F(wt, s, f); } return s; };
+  const title = (b.title || '').trim(), note = (b.note || '').trim(), box = b.layout === 'box';
+  let ax = M, ay = M, aw = W - 2 * M, ah = H - 2 * M, side = null;
+  if (box) {
+    if (D.tall) { side = { x: M, y: H - M - 23 * U, w: aw, h: 23 * U }; ah -= 27 * U; } else { side = { x: M, y: M, w: 31 * U, h: ah }; ax += 36 * U; aw -= 36 * U; }
+    if (title || note) { // heading sits above the picture
+      let y = ay; x.fillStyle = th.f; x.textAlign = 'left';
+      if (title) { const s = fitText(title, 800, 8.4 * U, aw, disp); y += s * 0.8; x.fillText(title, ax, y); y += s * 0.3; }
+      if (note) { const s = fitText(note, 500, 3.7 * U, aw); x.globalAlpha = 0.82; y += s * (title ? 1 : 0.8); x.fillText(note, ax, y); y += s * 0.4; x.globalAlpha = 1; }
+      y += 2.6 * U; ah -= y - ay; ay = y;
+    }
+  }
+  const pxm = Math.min(aw / pw, ah / ph), art = cachedArt(b.look, Math.min(pxm, 12)), k = pxm / Math.min(pxm, 12);
+  const flat = mkCanvas(art.c.width, art.c.height), fx = flat.getContext('2d'); fx.drawImage(art.c, 0, 0);
+  if (b.lines) strokeCuts(fx, L.path, Math.min(pxm, 12), art.x0, art.y0, 0.25, 0.8);
+  const px = ax + (aw - pw * pxm) / 2, py = box && D.tall ? ay + (ah - ph * pxm) / 2 : box ? ay : ay + (ah - ph * pxm) / 2;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.38)'; x.shadowBlur = 2.4 * U; x.shadowOffsetY = 0.9 * U;
+  x.drawImage(flat, px + (art.x0 - e[0]) * pxm, py + (art.y0 - e[1]) * pxm, flat.width * k, flat.height * k); x.restore();
+  if (!side) return c;
+  const num = String(L.pieces), sizeIn = `${niceInch(L.size[0])} × ${niceInch(L.size[1])} in`, sizeCm = `${(L.size[0] / 10).toFixed(1)} × ${(L.size[1] / 10).toFixed(1)} cm`;
+  x.textAlign = 'left'; x.fillStyle = th.f; let ns, ty;
+  ns = fitText(num, 800, (D.tall ? 17 : 19) * U, D.tall ? 30 * U : side.w, disp); x.fillText(num, side.x - ns * 0.04, side.y + ns * 0.76); const nw = x.measureText(num).width; ty = side.y + ns * 0.76;
+  const pieceY = ty + 6 * U; x.fillStyle = th.a; x.font = F(700, 4.6 * U); x.fillText(L.pieces === 1 ? 'PIECE' : 'PIECES', side.x, pieceY);
+  const sx = D.tall ? side.x + Math.max(nw, 20 * U) + 7 * U : side.x; let sy = D.tall ? side.y + 4.2 * U : pieceY + 9 * U;
+  x.fillStyle = th.f; x.globalAlpha = 0.75; x.font = F(500, 3.3 * U); x.fillText('Finished size', sx, sy); x.globalAlpha = 1; x.font = F(700, 4.4 * U); sy += 5.4 * U; x.fillText(sizeIn, sx, sy); x.globalAlpha = 0.75; x.font = F(500, 3.3 * U); sy += 4.6 * U; x.fillText(sizeCm, sx, sy); x.globalAlpha = 1;
+  if (b.loose) {
+    const area = D.tall ? { x: sx + 31 * U, y: side.y - 1 * U, w: side.x + side.w - sx - 31 * U, h: side.h } : { x: side.x, y: sy + 5 * U, w: side.w, h: side.y + side.h - sy - 5 * U };
+    const all = pieceOutlines(), rnd = seeded(S.puzzle.seed + 77), nom = L.cellW * L.cellH, good = all.filter(p => p.area > nom * 0.6 && p.area < nom * 1.7), pool = good.length >= 4 ? good : all, picks = [];
+    for (let i = 0; i < 3 && pool.length; i++) { const p = pool[Math.floor((i + 0.25 + rnd() * 0.5) / 3 * pool.length)]; if (p && !picks.includes(p)) picks.push(p); }
+    const spots = D.tall ? [[0.2, 0.42, -0.35], [0.56, 0.6, 0.22], [0.88, 0.36, -0.12]] : [[0.27, 0.24, -0.3], [0.72, 0.47, 0.24], [0.3, 0.77, 0.12]];
+    const want = D.tall ? Math.min(area.h * 0.62, area.w * 0.4) : Math.min(area.w * 0.52, area.h * 0.4);
+    if (area.w > 10 * U && area.h > 10 * U) picks.forEach((p, i) => {
+      const q = spots[i], bw = p.bb[2] - p.bb[0], bh = p.bb[3] - p.bb[1], z = want / Math.max(bw, bh), mx = (p.bb[0] + p.bb[2]) / 2, my = (p.bb[1] + p.bb[3]) / 2, path = new Path2D();
+      for (let m = 0; m < p.ring.length; m += 2) m ? path.lineTo(p.ring[m], p.ring[m + 1]) : path.moveTo(p.ring[m], p.ring[m + 1]); path.closePath();
+      x.save(); x.translate(area.x + area.w * q[0], area.y + area.h * q[1]); x.rotate(q[2]); x.scale(z, z); x.translate(-mx, -my);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 2 * U; x.shadowOffsetY = 0.8 * U; x.fillStyle = '#111'; x.fill(path); x.restore();
+      const s2 = Math.min(pxm, 12); x.save(); x.clip(path); x.drawImage(art.c, art.x0, art.y0, art.c.width / s2, art.c.height / s2); x.lineWidth = 0.9; x.strokeStyle = 'rgba(255,255,255,.32)'; x.stroke(path); x.restore(); x.restore();
+    });
+  }
+  return c;
+}
+/* stamp the DPI into a PNG so it prints at its real size */
+function pngWithDpi(u8, dpi) {
+  if (!u8 || u8.length < 40) return u8; const ppm = Math.round(dpi / 0.0254), ch = new Uint8Array(21), dv = new DataView(ch.buffer);
+  dv.setUint32(0, 9); ch.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); ch[16] = 1;
+  let crc = -1; for (let i = 4; i < 17; i++) { crc ^= ch[i]; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1)); } dv.setUint32(17, (crc ^ -1) >>> 0);
+  const out = new Uint8Array(u8.length + 21); out.set(u8.subarray(0, 33)); out.set(ch, 33); out.set(u8.subarray(33), 54); return out;
+}
+let boxT = 0;
+function refreshBox(now) {
+  clearTimeout(boxT); const go = () => { try { const c = drawBox(1100 / Math.max(boxDims().w, boxDims().h)), v = $('#boxCanvas'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); } catch (e) { console.error(e); $('#boxStatus').textContent = 'Could not draw the picture.'; } };
+  if (now) go(); else boxT = setTimeout(go, 120);
+}
+function buildBoxControls() {
+  const b = S.box, r = $('#boxCtl'), redo2 = () => { refreshBox(); commitSoon(); }, again = () => { buildBoxControls(); redo2(); }; r.innerHTML = '';
+  const txt = (id, label, ph, k, max) => { const i = h('input', { class: 'txt-in', id, maxlength: max, placeholder: ph, autocomplete: 'off' }); i.value = b[k]; i.addEventListener('input', () => { b[k] = i.value; redo2(); }); return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, label), i); };
+  const seg = (label, o, k, id, full) => segCtl(label, o, () => b[k], v => { b[k] = v; full ? again() : redo2(); }, id);
+  r.append(seg('Layout', [['box', 'Back of the box'], ['plain', 'Just the picture']], 'layout', 'boxLayout', true));
+  if (b.layout === 'box') r.append(txt('boxTitle', 'Title', 'Puzzle name', 'title', 48), txt('boxNote', 'Small line', 'A message or date', 'note', 90));
+  r.append(selectCtl('boxSize', 'Print size', BOX_SIZES.map(s => [s[0], s[1]]), () => b.size, v => { b.size = v; redo2(); }));
+  r.append(segCtl('Direction', [[false, 'Wide'], [true, 'Tall']], () => boxDims().tall, v => { b.tall = v; redo2(); }, 'boxDir'));
+  if (S.els.some(e => e.type === 'image' && e.mode === 'photo' && !e.hidden)) r.append(segCtl('Picture', isFull() ? [['printed', 'As printed'], ['color', 'Original photo']] : [['smooth', 'Black & white'], ['printed', 'As printed'], ['color', 'Color']], () => isFull() && b.look === 'smooth' ? 'printed' : b.look, v => { b.look = v; redo2(); }, 'boxLook'));
+  r.append(switchCtl('boxLines', 'Show the piece lines', () => b.lines, v => { b.lines = v; redo2(); }));
+  if (b.layout === 'box') r.append(switchCtl('boxLoose', 'Show a few loose pieces', () => b.loose, v => { b.loose = v; redo2(); }));
+  const sw = h('div', { class: 'swatches', role: 'group', 'aria-label': 'Background' });
+  BOX_THEMES.forEach((t, i) => sw.append(h('button', { class: 'sw', type: 'button', title: t.n, 'aria-label': t.n, 'aria-pressed': String(b.theme === i), style: `background:${t.c}`, onclick: () => { b.theme = i; again(); } })));
+  r.append(h('div', { class: 'field' }, h('span', { class: 'label' }, 'Background'), sw));
+}
+function openBox() {
+  if (!isPuzzle()) return; if (!S.box.title && S.name !== 'Photo puzzle' && !TEMPLATES.some(t => pieceName(t) === S.name)) S.box.title = S.name;
+  $('#boxStatus').textContent = ''; buildBoxControls(); $('#boxDlg').showModal(); refreshBox(true);
+}
+async function boxFile() { const c = drawBox(300), d = pngWithDpi(await canvasPNG(c), 300); if (!d) throw new Error('empty'); return new File([d], `${slug(S.name)}-box-picture.png`, { type: 'image/png' }); }
+async function saveBox(share) {
+  const st = $('#boxStatus'), btns = [$('#boxSave'), $('#boxShare')]; btns.forEach(b => { b.disabled = true; }); st.textContent = 'Making a print-quality picture…'; await tick();
+  try {
+    const f = await boxFile();
+    if (share) { try { await navigator.share({ files: [f] }); st.textContent = ''; } catch (e) { if (e && e.name === 'AbortError') st.textContent = ''; else { download(f, f.name); st.textContent = 'Saved.'; } } }
+    else { download(f, f.name); const D = boxDims(); st.textContent = `Saved. Prints at ${D.w} × ${D.h} inches.`; }
+  } catch (e) { console.error(e); st.textContent = 'Could not make the picture. Try a smaller print size.'; }
+  finally { btns.forEach(b => { b.disabled = false; }); }
 }
 
 /* ---------------- raster fields ---------------- */
@@ -2277,7 +2839,8 @@ function renderPiece(pxmm, opts) {
     if (x + o < W && y + o < H && M0[i + o * W + o] < 0.5 && sh === 1) sh = 0.82;
     const k = i * 4; d[k] = clamp(col[0] * sh, 0, 255); d[k + 1] = clamp(col[1] * sh, 0, 255); d[k + 2] = clamp(col[2] * sh, 0, 255); d[k + 3] = clamp(m * 1.4, 0, 1) * 255;
   }
-  cx.putImageData(id, 0, 0);
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.putImageData(id, 0, 0);
+  if (isPuzzle() && !opts.noCuts) strokeCuts(cx, puzzleLayout().path, pxmm, base.x0, base.y0, S.puzzle.gap);
   return { canvas: c, base, lv, lab, plan };
 }
 
@@ -2566,6 +3129,7 @@ function render2D() {
   ctx.setLineDash([]);
   const el = selected();
   if (el && !el.hidden && el.type !== 'pattern') drawSelection(ctx, el);
+  if (isPuzzle() && !S.els.length) { ctx.fillStyle = 'rgba(233,237,242,0.92)'; ctx.font = '700 15px "DM Sans", sans-serif'; ctx.textBaseline = 'middle'; const [ex, ey] = m2s(0, 0); ctx.fillText('Tap here to add your picture', ex, ey); }
   if (g.empty) { ctx.fillStyle = 'rgba(233,237,242,0.7)'; ctx.font = '600 13px "DM Sans", sans-serif'; ctx.textBaseline = 'middle'; const [ex, ey] = m2s(0, 0); ctx.fillText('Add text or an image — the shape will follow it', ex, ey); }
 }
 function boxCorners(el) {
@@ -2612,7 +3176,8 @@ function evPos(e) { const r = cv2.getBoundingClientRect(); return [e.clientX - r
 cv2.addEventListener('pointerdown', (e) => {
   cv2.focus({ preventScroll: true }); cv2.setPointerCapture(e.pointerId);
   const [sx, sy] = evPos(e); pointers.set(e.pointerId, [sx, sy]);
-  if (pointers.size === 2) { const p = [...pointers.values()]; drag = { kind: 'pinch', d0: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), s0: view.scale, m: s2m((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2) }; return; }
+  if (pointers.size > 2) return;
+  if (pointers.size === 2) { finishDrag(); const p = [...pointers.values()]; drag = { kind: 'pinch', d0: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), s0: view.scale, m: s2m((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2) }; return; }
   if (e.button === 1 || e.button === 2) { drag = { kind: 'pan', sx, sy, cx: view.cx, cy: view.cy }; return; }
   const hd = handleAt(sx, sy);
   if (hd) {
@@ -2665,8 +3230,13 @@ cv2.addEventListener('pointermove', (e) => {
 function endPointer(e) {
   pointers.delete(e.pointerId);
   if (drag && drag.kind === 'pinch' && pointers.size < 2) { drag = null; return; }
+  finishDrag();
+}
+/* end a move, resize or turn and record it for undo (also when a second finger starts a pinch) */
+function finishDrag() {
   if (!drag) return;
-  const was = drag.kind; drag = null; guides = { x: false, y: false };
+  const was = drag.kind, el = drag.el; drag = null; guides = { x: false, y: false };
+  if (el && el.cover) { if ((was === 'scale' && el.w < coverSize(el) - 0.05) || (el.rot || 0)) el.cover = false; else keepCovered(el); }
   if (interactive) { interactive = false; invalidate(); }
   if (was === 'move' || was === 'scale' || was === 'rot') { commit(); syncInspectorValues(); if (tplById(S.template).contour) fitViewSoon(); }
   requestRender();
@@ -2674,6 +3244,7 @@ function endPointer(e) {
 let fitT = 0; function fitViewSoon() { clearTimeout(fitT); fitT = setTimeout(() => { const g = pieceInfo(); const [a, b] = m2s(g.bb[0], g.bb[1]), [c, d] = m2s(g.bb[2], g.bb[3]); if (a < 0 || b < 0 || c > view.w || d > view.h) fitView(); }, 200); }
 cv2.addEventListener('pointerup', endPointer); cv2.addEventListener('pointercancel', endPointer);
 cv2.addEventListener('contextmenu', (e) => e.preventDefault());
+cv2.addEventListener('click', () => { if (isPuzzle() && !S.els.length) $('#pzFile').click(); });
 cv2.addEventListener('wheel', (e) => {
   e.preventDefault();
   const [sx, sy] = evPos(e), [mx, my] = s2m(sx, sy);
@@ -2684,13 +3255,16 @@ cv2.addEventListener('wheel', (e) => {
 cv2.addEventListener('dblclick', (e) => { const el = hitTest(...evPos(e)); if (el && el.type === 'text') { selId = el.id; selectionChanged(); setTimeout(() => { const t = $('#insp-text'); if (t) { t.focus(); t.select(); } }, 30); } });
 
 /* keyboard */
-function isTyping(e) { const t = e.target; return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
+/* sliders, switches and color wells are inputs too, but they must not swallow Ctrl+Z */
+function isTyping(e) { const t = e.target; return t && ((t.tagName === 'INPUT' && !/^(range|checkbox|radio|color|file|button)$/.test(t.type)) || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable); }
 window.addEventListener('keydown', (e) => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && (k === 'z' || k === 'y') && document.querySelector('dialog[open]')) return;
   if (mod && k === 'z' && !isTyping(e)) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && k === 'y' && !isTyping(e)) { e.preventDefault(); redo(); return; }
   if (mod && k === 's') { e.preventDefault(); saveProjectFile(); return; }
-  if (isTyping(e) || document.querySelector('dialog[open]')) return;
+  if (isTyping(e) || document.querySelector('dialog[open], .jb-dlg')) return;
+  if (e.target && e.target.type === 'range' && e.key.startsWith('Arrow')) return;
   const el = selected();
   if (mod && k === 'd' && el) { e.preventDefault(); duplicateEl(el); return; }
   if (!el) return;
@@ -2698,7 +3272,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { selId = null; selectionChanged(); return; }
   const st = e.shiftKey ? 5 : 0.5; let dx = 0, dy = 0;
   if (e.key === 'ArrowLeft') dx = -st; else if (e.key === 'ArrowRight') dx = st; else if (e.key === 'ArrowUp') dy = -st; else if (e.key === 'ArrowDown') dy = st; else return;
-  e.preventDefault(); el.x = r2(el.x + dx); el.y = r2(el.y + dy); syncInspectorValues(); invalidate(); commitSoon();
+  e.preventDefault(); el.x = r2(el.x + dx); el.y = r2(el.y + dy); if (el.cover) keepCovered(el); syncInspectorValues(); invalidate(); commitSoon();
 });
 let commitTimer = 0; function commitSoon() { clearTimeout(commitTimer); commitTimer = setTimeout(commit, 400); }
 
@@ -2708,13 +3282,18 @@ vp.addEventListener('dragenter', (e) => { if ([...(e.dataTransfer?.types || [])]
 vp.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
 vp.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropHint').hidden = true; });
 vp.addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; $('#dropHint').hidden = true; const f = e.dataTransfer.files[0]; if (f) importImageFile(f); });
-window.addEventListener('paste', (e) => { if (isTyping(e)) return; const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (item) { e.preventDefault(); importImageFile(item.getAsFile()); } });
+/* a file dropped anywhere else on the page must not replace the page */
+window.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', (e) => { if (e.defaultPrevented || !e.dataTransfer?.files?.length) return; e.preventDefault(); if (!document.querySelector('dialog[open]')) importImageFile(e.dataTransfer.files[0]); });
+window.addEventListener('paste', (e) => { if (isTyping(e) || document.querySelector('dialog[open]')) return; const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (item) { e.preventDefault(); importImageFile(item.getAsFile()); } });
 
 /* ---------------- element ops ---------------- */
+/* select something just added and open its settings */
+function pickNew(el) { selId = el.id; inspTab = 'item'; showPane('settings'); }
 function addText(text) {
   const g = pieceInfo(), [aw] = g.area;
   const el = elDefaults({ type: 'text', text: text || 'Your Text', size: r2(clamp(aw * 0.16, 4, 30)), x: g.designOffset[0], y: g.designOffset[1] });
-  S.els.push(el); selId = el.id; structureChanged(); commit();
+  S.els.push(el); pickNew(el); structureChanged(); commit();
   setTimeout(() => { const t = $('#insp-text'); if (t) { t.focus(); t.select(); } }, 30);
 }
 function addShape(key) {
@@ -2722,16 +3301,16 @@ function addShape(key) {
   let w = Math.min(aw, ah) * (ic.panel ? 0.6 : 0.42), h = w;
   if (ic.aspect) { w = Math.min(aw * 0.8, ah * 0.3 * ic.aspect); h = w / ic.aspect; }
   const el = elDefaults({ type: 'shape', shape: key, x: g.designOffset[0], y: g.designOffset[1], w: r2(w), h: r2(h) });
-  S.els.push(el); selId = el.id; structureChanged(); commit();
+  S.els.push(el); pickNew(el); structureChanged(); commit();
 }
 function addPattern(key) {
   const d = PATTERNS[key];
   const el = elDefaults({ type: 'pattern', pattern: key, size: d.size, thick: d.thick, rot: d.angle, tone: 0.42 });
-  S.els.unshift(el); selId = el.id; structureChanged(); commit();
-  toast('Pattern added behind your design at a lower height. Adjust it on the right.');
+  S.els.splice(S.els.length && S.els[0].cover ? 1 : 0, 0, el); pickNew(el); structureChanged(); commit();
+  toast('Pattern added behind your design at a lower height.');
 }
 function deleteEl(el) { S.els = S.els.filter(e => e.id !== el.id); procCache.delete(el.id); effectCache.delete(el.id); if (selId === el.id) selId = null; structureChanged(); commit(); }
-function duplicateEl(el) { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.batch = false; if (c.type !== 'pattern') { c.x = r2(c.x + 4); c.y = r2(c.y + 4); } S.els.push(c); selId = c.id; structureChanged(); commit(); }
+function duplicateEl(el) { const c = JSON.parse(JSON.stringify(el)); c.id = uid(); c.batch = false; if (c.type !== 'pattern') { c.x = r2(c.x + 4); c.y = r2(c.y + 4); } c.cover = false; S.els.push(c); pickNew(c); structureChanged(); commit(); }
 function moveEl(el, dir) { const i = S.els.indexOf(el), j = i + dir; if (j < 0 || j >= S.els.length) return; S.els.splice(i, 1); S.els.splice(j, 0, el); structureChanged(); commit(); }
 function elLabel(el) {
   if (el.type === 'text') return (el.text || 'Text').replace(/\n/g, ' ').slice(0, 30) || 'Text';
@@ -2746,6 +3325,7 @@ function fitElementWidth(el) {
   el.x = g.designOffset[0]; syncInspectorValues(); invalidate(); commit();
 }
 function fitDesignToPiece() {
+  S.els.forEach(e => { if (!e.cover) return; if (isPuzzle()) { e.w = 0; keepCovered(e); } else { e.cover = false; e.w = r2(Math.min(e.w, pieceInfo().area[0] * 0.78)); } });
   const t = tplById(S.template); if (t.contour) { const b = designBounds(); if (b) { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2; S.els.forEach(e => { if (e.type !== 'pattern') { e.x = r2(e.x - cx); e.y = r2(e.y - cy); } }); } return; }
   const b = designBounds(); if (!b) return;
   const g = pieceInfo(), [aw, ah] = g.area, off = g.designOffset;
@@ -2753,7 +3333,7 @@ function fitDesignToPiece() {
   let k = Math.min(aw * 0.86 / bw, ah * 0.86 / bh); if (!(k > 0) || (k > 0.97 && k < 1.35)) k = 1;
   const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
   S.els.forEach(e => {
-    if (e.type === 'pattern') return;
+    if (e.type === 'pattern' || e.cover) return;
     e.x = r2(off[0] + (e.x - cx) * k); e.y = r2(off[1] + (e.y - cy) * k);
     if (k !== 1) { if (e.type === 'text') e.size = r2(clamp(e.size * k, 1, 300)); else if (e.type === 'image') e.w = r2(clamp(e.w * k, 2, 500)); else { e.w = r2(clamp(e.w * k, 1, 500)); e.h = r2(clamp(e.h * k, 1, 500)); } }
   });
@@ -2869,10 +3449,11 @@ function drawPieceThumb(canvas, t, tp, W, H, opts) {
   const out = mkCanvas(W, H), oc = out.getContext('2d'), id = oc.createImageData(W, H), d = id.data;
   for (let i = 0; i < N; i++) {
     if (F[i] < 0.02) continue;
-    const r = clamp(band + 0.5 - dist[i] + 1, 0, 1), col = [bc[0] + (tc[0] - bc[0]) * r, bc[1] + (tc[1] - bc[1]) * r, bc[2] + (tc[2] - bc[2]) * r];
+    const r = t.puzzle ? 1 : clamp(band + 0.5 - dist[i] + 1, 0, 1), col = [bc[0] + (tc[0] - bc[0]) * r, bc[1] + (tc[1] - bc[1]) * r, bc[2] + (tc[2] - bc[2]) * r];
     const j = i * 4; d[j] = col[0]; d[j + 1] = col[1]; d[j + 2] = col[2]; d[j + 3] = clamp(F[i] * 1.3, 0, 1) * 255;
   }
   oc.putImageData(id, 0, 0);
+  if (t.puzzle) { const ext = [mx - bw / 2, my - bh / 2, mx + bw / 2, my + bh / 2], L = makePuzzle({ solids, ext }, opts.live ? S.puzzle : { auto: true, count: 14, style: 'classic', tab: 0.27, random: 0.35, seed: 3 }, opts.live ? 1.6 : 1); strokeCuts(oc, L.path, sc, mx - W / 2 / sc, my - H / 2 / sc, 0.2, 0.9); }
   cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = 9; cx.shadowOffsetY = 3; cx.drawImage(out, 0, 0); cx.shadowColor = 'transparent';
 }
 let tplQuery = '';
@@ -2900,7 +3481,7 @@ function buildTemplateGrid() {
       const c = h('canvas', { 'aria-hidden': 'true' });
       const isCur = S.template === t.id;
       drawPieceThumb(c, t, isCur ? S.tp : t.defaults);
-      const dd = t.defaults, dims = t.contour ? 'fits your design' : dd.d ? `Ø ${dd.d} mm · ${inch(dd.d)}` : `${dd.w} × ${dd.h || dd.w} mm`;
+      const dd = t.defaults, dims = t.contour ? 'fits your design' : dd.d ? `${/round|circle|bauble|scallop|flower|wreath/.test(t.id) ? 'Ø ' : ''}${dd.d} mm · ${inch(dd.d)}` : `${dd.w} × ${dd.h || dd.w} mm`;
       const b = h('button', { class: 'tcard', 'aria-pressed': String(isCur), type: 'button', title: `${f.n}: ${t.name}` }, c, h('span', { class: 'tname' }, t.name), h('span', { class: 'tsize' }, dims));
       b.addEventListener('click', () => chooseTemplate(t.id));
       grid.append(b); shown++;
@@ -2910,6 +3491,8 @@ function buildTemplateGrid() {
 }
 function buildPieceCard() { if (inspTab === 'piece') buildInspector(); }
 const SIZE_PRESETS = {
+  puzzle: [['4 × 6″', 152, 102], ['5 × 7″', 178, 127], ['6 × 8″', 203, 152], ['7 × 9″', 229, 178], ['8 × 9.5″', 241, 203]],
+  puzzleOne: [['5″', 127], ['6″', 152], ['7″', 178], ['8″', 203], ['9.5″', 241]],
   'orn-round': [['2.5″', 64], ['3″', 76], ['3.5″', 89], ['4″', 102]],
   'orn-shape': [['2.5″', 64], ['3″', 76], ['3.5″', 89], ['4″', 102]],
   bookmark: [['1.5 × 6″', 38, 152], ['2 × 6″', 51, 152], ['2 × 7″', 51, 178], ['2.5 × 7″', 64, 178]],
@@ -2920,17 +3503,19 @@ const SIZE_PRESETS = {
   magnet: [['1.5″', 38], ['2″', 51], ['2.5″', 64], ['3″', 76]],
   custom: [['2″', 51], ['3″', 76], ['4″', 102], ['5″', 127]],
 };
-const inch = (mm) => (mm / 25.4).toFixed(2).replace(/0$/, '') + '″';
+const inch = (mm) => (mm / 25.4).toFixed(2).replace(/\.?0+$/, '') + '″';
 const SIZE_KEYS = ['d', 'w', 'h'];
 let scaleSnap = null;
 function beginScale() { if (scaleSnap) return; const g = pieceInfo(); scaleSnap = { area: g.area.slice(), off: g.designOffset.slice(), els: S.els.map(e => ({ id: e.id, x: e.x, y: e.y, size: e.size, w: e.w, h: e.h })) }; }
 function applyScale() {
+  if (scaleSnap && !S.scaleDesign) S.els.forEach(e => { if (e.cover) keepCovered(e); });
   if (!scaleSnap || !S.scaleDesign || tplById(S.template).contour) return;
   const g = pieceInfo(), a0 = scaleSnap.area, a1 = g.area, k = Math.min(a1[0] / a0[0], a1[1] / a0[1]);
   if (!(k > 0) || !isFinite(k)) return;
   const o0 = scaleSnap.off, o1 = g.designOffset;
   scaleSnap.els.forEach(sn => {
     const e = S.els.find(x => x.id === sn.id); if (!e || e.type === 'pattern') return;
+    if (e.cover) { const K = Math.max(a1[0] / a0[0], a1[1] / a0[1]); e.w = r2(sn.w * k); e.x = r2(sn.x * K); e.y = r2(sn.y * K); keepCovered(e); return; }
     e.x = r2(o1[0] + (sn.x - o0[0]) * k); e.y = r2(o1[1] + (sn.y - o0[1]) * k);
     if (e.type === 'text') e.size = r2(clamp(sn.size * k, 1, 300)); else if (e.type === 'image') e.w = r2(clamp(sn.w * k, 2, 500)); else { e.w = r2(clamp(sn.w * k, 1, 500)); e.h = r2(clamp(sn.h * k, 1, 500)); }
   });
@@ -2966,18 +3551,20 @@ function applySizePreset(ps) {
 function setTurn(v) {
   if (S.turn === v) return;
   S.turn = v; pieceCache.key = ''; baseCache.key = '';
+  if (isPuzzle() && !S.puzzle.auto) { const c = S.puzzle.cols; S.puzzle.cols = S.puzzle.rows; S.puzzle.rows = c; }
   fitDesignToPiece(); view.fitted = false; fitView(); three.framed = false; invalidate(); commit(); buildInspector();
 }
 function buildPiecePanel(root) {
   const body = h('div', { class: 'insp-body' }); root.append(body);
   const t = tplById(S.template), f = famOf(t), sz = pieceSize(), plan = layerPlan();
   const head = h('div', { class: 'piece-head' });
-  const hc = h('canvas', { 'aria-hidden': 'true' }); drawPieceThumb(hc, t, S.tp, 168, 132, { turn: S.turn });
+  const hc = h('canvas', { 'aria-hidden': 'true' }); drawPieceThumb(hc, t, S.tp, 168, 132, { turn: S.turn, live: true });
   const browse = h('button', { class: 'btn small', type: 'button' }, 'All templates');
-  browse.addEventListener('click', () => { setTab('templates'); const r = $('.rail'); if (r && window.innerWidth <= 900) r.scrollIntoView({ behavior: 'smooth' }); });
+  browse.addEventListener('click', () => { if (t.puzzle) { curCat = 'puzzle'; buildTemplateGrid(); } showPane('templates'); });
   head.append(hc, h('div', { class: 'piece-meta' }, h('div', { class: 'piece-fam' }, f.n), h('div', { class: 'piece-name' }, t.name),
     h('div', { class: 'piece-size', id: 'pieceSizeVal' }, `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`), h('div', { class: 'piece-size-in', id: 'pieceSizeIn' }, `${inch(sz[0])} × ${inch(sz[1])}`), browse));
   body.append(head);
+  if (t.puzzle) body.append(pictureCard());
   const sibs = TEMPLATES.filter(x => x.fam === t.fam);
   if (sibs.length > 1) {
     const row = h('div', { class: 'style-row', role: 'group', 'aria-label': 'Shape style' });
@@ -2989,14 +3576,15 @@ function buildPiecePanel(root) {
     });
     body.append(h('div', { class: 'field' }, h('span', { class: 'label' }, `Shape style · ${sibs.length} options`), row));
   }
-  const presets = SIZE_PRESETS[t.fam];
+  const presets = SIZE_PRESETS[t.puzzle && t.params.some(q => q.k === 'd') ? 'puzzleOne' : t.fam];
   if (presets) {
     const row = h('div', { class: 'chips', role: 'group', 'aria-label': 'Size presets' });
     presets.forEach(ps => { const b = h('button', { class: 'chip', type: 'button', 'aria-pressed': String(presetActive(t, ps)) }, ps[0]); b.addEventListener('click', () => applySizePreset(ps)); row.append(b); });
     body.append(h('div', { class: 'field' }, h('span', { class: 'label' }, 'Quick sizes'), row));
   }
   const sec = (title) => body.append(h('div', { class: 'sec-sub' }, title));
-  sec(t.contour ? 'Outline' : 'Size & holes');
+  if (t.puzzle) piecesSection(body, sec);
+  sec(t.contour ? 'Outline' : t.puzzle ? 'Size' : 'Size & holes');
   t.params.forEach(p => {
     if (p.when && !p.when(S.tp)) return;
     if (p.type === 'range') {
@@ -3008,7 +3596,7 @@ function buildPiecePanel(root) {
     else if (p.type === 'select') body.append(selectCtl('tp-' + p.k, p.label, p.options, () => S.tp[p.k], v => { S.tp[p.k] = v; pieceChanged(); commit(); buildInspector(); refreshThumbs(); }));
   });
   if (!t.contour) {
-    body.append(segCtl('Orientation', [[false, 'Upright'], [true, 'Sideways']], () => S.turn, v => setTurn(v), 'turnSeg'));
+    body.append(segCtl('Orientation', t.puzzle ? [[false, 'Normal'], [true, 'Turned']] : [[false, 'Upright'], [true, 'Sideways']], () => S.turn, v => setTurn(v), 'turnSeg'));
     body.append(switchCtl('scaleDesign', 'Resize the design with the piece', () => S.scaleDesign, v => { S.scaleDesign = v; commit(); }));
   }
   body.append(slider('baseThick', 'Base thickness', 0.6, 6, plan.lb, () => plan.baseH, v => { S.baseMM = v; }, v => `${fmtMM(layerPlan().baseH)} mm · ${layerPlan().nB} layers`, { onInput: () => { baseCache.key = ''; invalidate(); }, onChange: () => layersChanged() }));
@@ -3020,6 +3608,7 @@ function buildPiecePanel(root) {
     else body.append(slider('rimTone', 'Border height', 1, plan.nW, 1, () => clamp(Math.round(S.rimTone * plan.nW), 1, plan.nW), v => { S.rimTone = v / plan.nW; }, v => `${Math.round(v)} of ${plan.nW} layers`));
   }
   body.append(slider('margin', 'Base-color edge around design', 0, 5, 0.1, () => S.margin, v => { S.margin = v; }, v => v.toFixed(1) + ' mm', { onInput: () => { baseCache.key = ''; invalidate(); } }));
+  if (t.puzzle) { body.append(h('button', { class: 'btn', type: 'button', onclick: openBox }, 'Make the box picture')); return; }
   sec('Back side');
   body.append(segCtl('Magnet pockets', [['none', 'None'], ['center', '1'], ['two', '2'], ['four', '4']], () => S.magnet.mode, v => { S.magnet.mode = v; S.magnet.auto = false; invalidate(); commit(); buildInspector(); }, 'magMode'));
   if (S.magnet.mode !== 'none') {
@@ -3033,11 +3622,11 @@ function buildPiecePanel(root) {
 let pcT = 0; function buildPieceCardSoon() { clearTimeout(pcT); pcT = setTimeout(buildPieceCard, 50); }
 function refreshThumbs() {
   const cur = $('#tplGrid .tcard[aria-pressed="true"] canvas'); if (cur) drawPieceThumb(cur, tplById(S.template), S.tp);
-  const hc = $('.piece-head canvas'); if (hc) drawPieceThumb(hc, tplById(S.template), S.tp, 168, 132, { turn: S.turn });
+  const hc = $('.piece-head canvas'); if (hc) drawPieceThumb(hc, tplById(S.template), S.tp, 168, 132, { turn: S.turn, live: true });
   const sz = pieceSize(), sv = $('#pieceSizeVal'), si = $('#pieceSizeIn');
   if (sv) sv.textContent = `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`; if (si) si.textContent = `${inch(sz[0])} × ${inch(sz[1])}`;
 }
-function pieceChanged() { pieceCache.key = ''; baseCache.key = ''; invalidate(); refreshThumbs(); }
+function pieceChanged() { pieceCache.key = ''; baseCache.key = ''; invalidate(); refreshThumbs(); if (isPuzzle()) refreshPuzzleCount(); }
 function chooseTemplate(id) {
   if (S.template === id) return;
   const t = tplById(id), prev = tplById(S.template);
@@ -3050,9 +3639,12 @@ function chooseTemplate(id) {
     S.tp[k] = keep[k];
   });
   if (prev.fam !== t.fam) { S.baseMM = t.base; S.turn = false; }
+  if (t.puzzle && !prev.puzzle) { S.keepEdge = { rim: S.rim, margin: S.margin }; S.rim = 0; S.margin = 0; }
+  else if (!t.puzzle && prev.puzzle) { const k = S.keepEdge || { rim: 1.6, margin: 1 }; S.rim = k.rim; S.margin = k.margin; }
   if (t.magnet && S.magnet.mode === 'none') { S.magnet.mode = 'center'; S.magnet.auto = true; }
   if (!t.magnet && S.magnet.auto) { S.magnet.mode = 'none'; S.magnet.auto = false; }
   pieceCache.key = ''; baseCache.key = '';
+  if (t.puzzle && !prev.puzzle) { const pic = S.els.find(e => e.type === 'image' && e.mode === 'photo' && !e.cut); if (pic) { coverFit(pic); S.els = [pic].concat(S.els.filter(e => e !== pic)); } }
   fitDesignToPiece();
   if (TEMPLATES.some(x => pieceName(x) === S.name || x.name === S.name) || ['Christmas Ornament', 'Untitled piece', ''].includes(S.name.trim())) S.name = pieceName(t);
   $('#projName').value = S.name;
@@ -3142,7 +3734,7 @@ function buildInspector() {
   const el = selected();
   if (inspTab === 'item' && !el) inspTab = sideTab;
   const tabs = h('div', { class: 'itabs', role: 'tablist', 'aria-label': 'Settings' });
-  [['piece', 'Piece'], ['colors', 'Colors'], ['item', el ? itemTitle(el) : 'Item']].forEach(([id, n]) => {
+  [['piece', isPuzzle() ? 'Puzzle' : 'Piece'], ['colors', 'Colors'], ['item', el ? itemTitle(el) : 'Item']].forEach(([id, n]) => {
     const b = h('button', { class: 'itab', role: 'tab', type: 'button', id: 'itab-' + id, 'aria-selected': String(inspTab === id), disabled: id === 'item' && !el ? true : null, title: id === 'item' && !el ? 'Click something on the piece to edit it' : null }, n);
     b.addEventListener('click', () => { inspTab = id; if (id !== 'item') sideTab = id; buildInspector(); $('#inspector').scrollTop = 0; });
     tabs.append(b);
@@ -3152,7 +3744,9 @@ function buildInspector() {
   else if (inspTab === 'colors') buildColorsPanel(root);
   else buildItemPanel(root, el);
   root.dataset.tab = inspTab;
+  const on = $('.style-row .style-btn[aria-pressed="true"]'); if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.parentNode.scrollLeft = on.offsetLeft - on.parentNode.offsetLeft - 60;
   if (prevTab === inspTab) root.scrollTop = keep;
+  $('#boxBtn').hidden = !isPuzzle(); if (isPuzzle() && inspTab === 'piece') refreshPuzzleCount();
 }
 function buildItemPanel(root, el) {
   const typeName = el.type === 'text' ? 'Text' : el.type === 'image' ? 'Image' : el.type === 'pattern' ? 'Pattern' : (ICONS[el.shape] || {}).n || 'Shape';
@@ -3220,7 +3814,10 @@ function buildItemPanel(root, el) {
     body.append(segCtl('Crop to shape', [['none', 'None'], ['circle', 'Circle'], ['rounded', 'Rounded'], ['heart', 'Heart'], ['star', 'Star'], ['hex', 'Hex']], () => el.mask, v => { el.mask = v; invalidate(); commit(); buildInspector(); }, 'insp-mask'));
     if (el.mask !== 'none' && el.mode === 'photo') body.append(slider('insp-frame', 'Frame ring', 0, 4, 0.1, () => el.frame, v => { el.frame = v; }, v => v ? v.toFixed(1) + ' mm' : 'Off'));
     body.append(switchCtl('insp-flip', 'Mirror', () => el.flip, v => { el.flip = v; invalidate(); commit(); }));
-    body.append(h('button', { class: 'btn small', type: 'button', onclick: () => fitElementWidth(el) }, 'Fit to piece width'));
+    const fits = h('div', { class: 'grid2' });
+    if (el.mode === 'photo') fits.append(h('button', { class: 'btn small', type: 'button', onclick: () => { autoContrast(el); buildInspector(); invalidate(); commit(); } }, 'Auto contrast'));
+    fits.append(isPuzzle() ? h('button', { class: 'btn small', type: 'button', onclick: () => { coverFit(el); buildInspector(); invalidate(); commit(); } }, 'Fill the puzzle') : h('button', { class: 'btn small', type: 'button', onclick: () => fitElementWidth(el) }, 'Fit to piece width'));
+    body.append(fits);
   } else if (el.type === 'shape') {
     const sg = h('div', { class: 'shape-grid' });
     Object.keys(ICONS).forEach(k => {
@@ -3454,7 +4051,7 @@ function updateStackRibbon() {
       leg.append(h('span', null, h('i', { class: 'k', style: `background:${S.accent.color}` }), `${plan.swap2Layer}–${plan.nB + used} accent`));
     }
   } else leg.append(h('span', null, 'No top-color design yet'));
-  const sv = $('#pieceSizeVal'); if (sv) { const sz = pieceSize(); sv.textContent = `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`; }
+  const sv = $('#pieceSizeVal'); if (sv) { const sz = pieceSize(); sv.textContent = `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`; const si = $('#pieceSizeIn'); if (si) si.textContent = `${inch(sz[0])} × ${inch(sz[1])}`; }
 }
 
 function updateColorRibbon(plan) {
@@ -3465,17 +4062,17 @@ function updateColorRibbon(plan) {
   $('#stackMeta').innerHTML = `<b>Full color</b> · ${P.length} colors · ${plan.nB + used} layers · ${fmtMM(plan.baseH + used * plan.lw)} mm`;
   const leg = $('#stackLegend'); leg.innerHTML = '';
   P.forEach((p, i) => leg.append(h('span', null, h('i', { class: 'k', style: `background:${p.c}` }), `${i + 1} ${filamentName(p.c).toLowerCase()} · ${p.h ? p.h + ' layer' + (p.h > 1 ? 's' : '') : 'flush'}` + (share[i] ? ` · ${share[i] < 1 ? '<1' : share[i].toFixed(0)}%` : ''))));
-  const sv = $('#pieceSizeVal'); if (sv) { const sz = pieceSize(); sv.textContent = `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`; }
+  const sv = $('#pieceSizeVal'); if (sv) { const sz = pieceSize(); sv.textContent = `${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} mm`; const si = $('#pieceSizeIn'); if (si) si.textContent = `${inch(sz[0])} × ${inch(sz[1])}`; }
 }
 
 /* ---------------- structure / selection events ---------------- */
-function selectionChanged() { inspTab = selId ? 'item' : sideTab; buildInspector(); buildDesignList(); requestRender(); }
+function selectionChanged() { inspTab = selId ? 'item' : sideTab; if (selId) showPane('settings'); buildInspector(); buildDesignList(); requestRender(); }
 function structureChanged() { buildInspector(); buildDesignList(); if (tplById(S.template).contour) { pieceCache.key = ''; } invalidate(); }
 let lastTplKey = '';
 function afterLoad() {
   const tk = S.template + JSON.stringify(S.tp); if (tk !== lastTplKey) { lastTplKey = tk; view.fitted = false; three.framed = false; }
   procCache.clear(); textCache.clear(); effectCache.clear(); pieceCache.key = ''; baseCache.key = '';
-  if (selId && !S.els.some(e => e.id === selId)) selId = null;
+  puzzleCache.key = ''; if (selId && !S.els.some(e => e.id === selId)) selId = null;
   $('#projName').value = S.name;
   buildTemplateGrid(); buildPieceCard(); buildInspector(); buildDesignList(); updateUndoButtons();
   if (!view.fitted && view.w > 10) fitView();
@@ -3494,15 +4091,15 @@ function mergeMeshes(list) {
   list.forEach(m => { p.set(m.positions, ov); const off = ov / 3; for (let i = 0; i < m.indices.length; i++) ix[oi + i] = m.indices[i] + off; ov += m.positions.length; oi += m.indices.length; });
   return { positions: p, indices: ix };
 }
-async function buildModel(pxmm, onProgress, token) {
+async function buildModel(pxmm, onProgress, token, alive) {
   const plan = layerPlan();
   const g = pieceInfo(); const bw = g.bb[2] - g.bb[0], bh = g.bb[3] - g.bb[1];
   const maxPx = 12e6; if (bw * bh * pxmm * pxmm > maxPx) pxmm = Math.sqrt(maxPx / (bw * bh));
-  const base = buildBase(pxmm);
+  const whole = buildBase(pxmm), pzl = isPuzzle() ? S.puzzle : null, base = pzl ? cutBase(whole, pzl.gap) : whole;
   const { W, H } = base, N = W * H;
   const tf = { sx: 1 / pxmm, tx: base.x0, sy: -1 / pxmm, ty: -base.y0 };
   const speck = Math.max(0, S.print.speck), tol = 0.22;
-  const cancelled = () => token != null && token !== buildToken;
+  const cancelled = () => alive ? !alive() : token != null && token !== buildToken;
   const prog = (p, t) => onProgress && onProgress(p, t);
   prog(0.04, 'Tracing the base'); await tick(); if (cancelled()) return null;
   const baseB = new LACore.MeshBuilder();
@@ -3513,6 +4110,9 @@ async function buildModel(pxmm, onProgress, token) {
     const F = new Float32Array(N); for (let i = 0; i < N; i++) F[i] = Math.min(base.M0[i], 1 - Mp[i]);
     baseB.addPolys(LACore.fieldToPolygons(F, W, H, tf, { tolPx: tol, minArea: 1 }), 0, plan.mz);
     baseB.addPolys(basePolys, plan.mz - 0.002, plan.baseH); // tiny overlap keeps the two shells from sharing vertices
+  } else if (pzl && pzl.relief) { // first layer sits a touch inside each piece, so squish on the bed can't weld neighbours together
+    baseB.addPolys(LACore.fieldToPolygons(cutBase(whole, pzl.gap + 0.24).M0, W, H, tf, { tolPx: tol, minArea: 1 }), 0, plan.FL);
+    baseB.addPolys(basePolys, plan.FL - 0.002, plan.baseH);
   } else baseB.addPolys(basePolys, 0, plan.baseH);
   const slabs = []; let lastK = 0;
   const addSlab = (field, z0, z1, extra) => {
@@ -3575,7 +4175,7 @@ async function buildModel(pxmm, onProgress, token) {
     if (acc.length) parts.push({ key: 'accent', name: 'Accent (' + colorName(S.accent.color, ACCENT_COLORS) + ')', mesh: join(acc), color: S.accent.color, slot: 3 });
   }
   prog(0.97, 'Finishing');
-  return { plan, base: base_mesh, slabs, parts, usedLevels: lastK, size: [b[3] - b[0], b[4] - b[1], b[5]], magnets: spots.length && plan.magnetOK ? spots.length : 0 };
+  return { plan, base: base_mesh, slabs, parts, usedLevels: lastK, size: [b[3] - b[0], b[4] - b[1], b[5]], magnets: spots.length && plan.magnetOK ? spots.length : 0, pieces: pzl ? basePolys.length : 0 };
 }
 /* ---------------- 3D view ---------------- */
 const three = { ready: false };
@@ -3583,7 +4183,7 @@ function init3D() {
   if (three.ready) return true;
   if (typeof THREE === 'undefined') { toast('3D preview could not load. Check your connection.'); return false; }
   const canvas = $('#view3d');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { toast('This browser can’t show 3D. The design view and export still work.'); return false; }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.localClippingEnabled = true;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d0f12);
   const cam = new THREE.PerspectiveCamera(35, 1, 0.5, 5000); cam.up.set(0, 0, 1);
@@ -3627,11 +4227,12 @@ function draw3D() {
   three.grid.visible = three.phi < Math.PI / 2;
   cam.lookAt(target); three.renderer.render(three.scene, cam);
 }
-let t3Timer = 0;
-function schedule3D() { clearTimeout(t3Timer); t3Timer = setTimeout(rebuild3D, 350); }
+let t3Timer = 0, exporting = false;
+function schedule3D() { clearTimeout(t3Timer); if (!exporting) t3Timer = setTimeout(rebuild3D, 350); }
 /* The preview is built from the same geometry as the exported file, at the same resolution, so what you
    see is what prints. A quick draft shows first; the full-detail mesh replaces it a moment later. */
-const PREVIEW_MAX_PX = 9e6;
+const SMALL_DEVICE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+const PREVIEW_MAX_PX = SMALL_DEVICE ? 3.5e6 : 9e6;
 function previewPxmm(draft) {
   const g = pieceInfo(), area = (g.bb[2] - g.bb[0]) * (g.bb[3] - g.bb[1]);
   if (draft) return clamp(Math.sqrt(500000 / area), 2.5, 4);
@@ -3742,6 +4343,7 @@ function guideText(plan, used, grams, size, extra) {
       L.push(`  ${hasAcc ? 4 : 3}. Print with the base color. At each pause, unload, load the`, '     next color, purge until it runs clean, and resume.');
     }
   }
+  if (isPuzzle()) { const Z = puzzleLayout(); L.push('', 'PUZZLE', `  ${Z.pieces} pieces, about ${Z.cellW.toFixed(0)} × ${Z.cellH.toFixed(0)} mm each, ${S.puzzle.gap.toFixed(2)} mm between pieces.`, '  Let the plate cool all the way, flex it, then work the pieces apart from a corner.', '  Pieces stuck together? Raise “Space between pieces” by 0.05 mm. Too loose? Lower it.'); }
   if (plan.magnet && plan.magnetOK) L.push('', 'MAGNETS', `  Pockets on the back: ${(S.magnet.d + 0.3).toFixed(1)} mm wide, ${fmtMM(plan.mz)} mm deep.`, `  Glue ${S.magnet.d} × ${S.magnet.depth} mm magnets in after printing.`);
   L.push('', 'SETTINGS (already in the Bambu / Orca 3MF)', `  Layer height ${plan.lb.toFixed(2)} mm` + (plan.lb !== plan.lw ? ` · height range from ${fmtMM(plan.baseH)} mm: ${plan.lw.toFixed(2)} mm` : ''));
   L.push(`  Walls ${s.walls} · Infill ${inf} · Supports off · Brim off · Ironing ${s.ironing ? 'top' : 'off'}`, `  First layer height must be ${plan.FL.toFixed(2)} mm so the layers line up.`);
@@ -3855,6 +4457,7 @@ function refreshExportDialog() {
   const st = $('#sumTable'); st.innerHTML = '';
   const row = (k, v) => st.append(h('dt', null, k), h('dd', null, v));
   row('Size', `${sz[0].toFixed(1)} × ${sz[1].toFixed(1)} × ${fmtMM(H)} mm`);
+  if (isPuzzle()) { const Z = puzzleLayout(); row('Pieces', `${Z.pieces} (${Z.cols} × ${Z.rows} cut)`); }
   row('Layers', `${total} (${plan.nB} base + ${used} ${P ? 'color' : 'top'})`);
   if (P) row('Colors', `${P.filter((p, c) => c === 0 || !share || share[c] >= 0.05).length} of ${P.length} used`);
   else row('Color change', used ? `layer ${plan.swapLayer} · ${fmtMM(plan.swapZ)} mm` + (plan.acc && used > plan.kA ? ` · ${plan.swap2Layer}` : '') : 'none');
@@ -3913,10 +4516,10 @@ function pkg3MF(objects, plan, bambu, thumb, guide) {
   for (const k in pkg) files[k] = typeof pkg[k] === 'string' ? enc.encode(pkg[k]) : pkg[k];
   return fflate.zipSync(files, { level: 6 });
 }
-async function exportOne(fmt, res, prog, token, label) {
+async function exportOne(fmt, res, prog, token, label, alive) {
   const name = slug(S.name) + (label ? '-' + slug(label) : ''), enc = new TextEncoder();
   if (fmt === 'png') { const c = await previewPNG(2400, { shadow: true }); return { files: { [name + '.png']: await canvasPNG(c) } }; }
-  const model = await buildModel(res.pxmm, prog, token);
+  const model = await buildModel(res.pxmm, prog, token, alive);
   if (!model) throw new Error('cancelled');
   const plan = model.plan, est = exportEst || estimate();
   const grams = { parts: model.parts.map(p => [p.name.toLowerCase(), LACore.meshVolume(p.mesh) * 1.24 / 1000]), share: est.grams ? est.grams.share : null };
@@ -3932,18 +4535,20 @@ async function exportOne(fmt, res, prog, token, label) {
   const thumb = await canvasPNG(await previewPNG(512));
   return { model, guide, files: { [name + '.3mf']: pkg3MF([{ name: label ? `${S.name} – ${label}` : S.name, pos: [bed.w / 2, bed.h / 2], parts: exportParts(model, S.print.swap === 'ams') }], plan, fmt === 'bambu', thumb, guide) } };
 }
+let exportToken = 0;
 async function doExport() {
   const fmt = S.print.format;
   if (typeof fflate === 'undefined' && fmt !== 'stl1' && fmt !== 'png') { toast('The file packer did not load. Check your connection and reload.'); return; }
   const btn = $('#doExport'); btn.disabled = true;
   const prog = $('#exportProg'), bar = prog.querySelector('i'); prog.hidden = false; bar.style.width = '0%';
-  const status = $('#exportStatus'), myToken = ++buildToken;
+  const status = $('#exportStatus'), myToken = ++exportToken, alive = () => myToken === exportToken;
+  exporting = true; buildToken++; clearTimeout(t3Timer); $('#busy').hidden = true; // pause the 3D preview so the two builds don't compete
   const res = RES.find(r => r.id === S.print.res) || RES[1];
   const be = batchEl(), names = batchNames(), doBatch = !!(be && S.batch.on && names.length);
   const savedText = be ? be.text : null;
   try {
     if (!doBatch) {
-      const out = await exportOne(fmt, res, (p, t) => { bar.style.width = Math.round(p * 100) + '%'; status.textContent = t + '…'; }, myToken);
+      const out = await exportOne(fmt, res, (p, t) => { bar.style.width = Math.round(p * 100) + '%'; status.textContent = t + '…'; }, myToken, null, alive);
       const keys = Object.keys(out.files);
       if (keys.length === 1) { const k = keys[0]; download(out.files[k], k, k.endsWith('.png') ? 'image/png' : k.endsWith('.stl') ? 'model/stl' : 'model/3mf'); }
       else download(fflate.zipSync(out.files, { level: 6 }), `${slug(S.name)}-stl.zip`, 'application/zip');
@@ -3955,9 +4560,9 @@ async function doExport() {
         be.text = names[i]; textCache.clear(); effectCache.clear(); pieceCache.key = ''; baseCache.key = '';
         const pr = (p, t) => { bar.style.width = Math.round((i + p) / names.length * 100) + '%'; status.textContent = `${names[i]} (${i + 1} of ${names.length}): ${t}…`; };
         if (S.batch.mode === 'plates' && (fmt === 'bambu' || fmt === '3mf')) {
-          const model = await buildModel(res.pxmm, pr, myToken); if (!model) throw new Error('cancelled');
+          const model = await buildModel(res.pxmm, pr, myToken, alive); if (!model) throw new Error('cancelled');
           models.push({ name: names[i], model });
-        } else { const out = await exportOne(fmt, res, pr, myToken, names[i]); Object.assign(all, out.files); }
+        } else { const out = await exportOne(fmt, res, pr, myToken, names[i], alive); Object.assign(all, out.files); }
         await tick();
       }
       if (models.length) {
@@ -3984,6 +4589,7 @@ async function doExport() {
     else { console.error(e); status.textContent = 'Export failed: ' + (e.message || e) + '. Try a lower mesh detail in Advanced settings.'; }
   } finally {
     if (be) { be.text = savedText; textCache.clear(); effectCache.clear(); pieceCache.key = ''; baseCache.key = ''; invalidate(); }
+    exporting = false; baseCache.key = ''; if (!$('#view3d').hidden) schedule3D();
     btn.disabled = false; setTimeout(() => { prog.hidden = true; }, 1200);
   }
 }
@@ -3991,6 +4597,23 @@ $('#exportBtn').addEventListener('click', openExport);
 $('#doExport').addEventListener('click', doExport);
 document.querySelectorAll('#exportDlg [data-close]').forEach(b => b.addEventListener('click', () => $('#exportDlg').close()));
 $('#exportDlg').addEventListener('click', (e) => { if (e.target === $('#exportDlg')) $('#exportDlg').close(); });
+
+$('#boxBtn').addEventListener('click', openBox);
+$('#boxSave').addEventListener('click', () => saveBox(false));
+$('#boxShare').addEventListener('click', () => saveBox(true));
+try { $('#boxShare').hidden = !(SMALL_DEVICE && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })); } catch (e) { /* no sharing here */ }
+document.querySelectorAll('#boxDlg [data-close]').forEach(b => b.addEventListener('click', () => $('#boxDlg').close()));
+$('#boxDlg').addEventListener('click', (e) => { if (e.target === $('#boxDlg')) $('#boxDlg').close(); });
+$('#pzStart').addEventListener('click', () => $('#pzFile').click());
+$('#pzFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) puzzleFromFile(f); });
+
+/* ---------------- phone layout: one panel at a time under the preview ---------------- */
+function showPane(name) {
+  document.body.dataset.pane = name === 'settings' ? 'settings' : 'rail';
+  document.querySelectorAll('#mnav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === name)));
+  if (name !== 'settings') setTab(name);
+}
+document.querySelectorAll('#mnav button').forEach(b => b.addEventListener('click', () => showPane(b.dataset.pane)));
 
 /* ---------------- My designs (IndexedDB) ---------------- */
 const DB = {
@@ -4003,7 +4626,8 @@ const DB = {
     });
   },
   async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('designs', mode), st = t.objectStore('designs'); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); },
-  all() { return this.tx('readonly', st => st.getAll()); },
+  all() { return this.tx('readonly', st => st.getAll()).then(l => (l || []).filter(r => r.id !== AUTOSAVE_ID)); },
+  get(id) { return this.tx('readonly', st => st.get(id)); },
   put(rec) { return this.tx('readwrite', st => st.put(rec)); },
   del(id) { return this.tx('readwrite', st => st.delete(id)); },
 };
@@ -4041,7 +4665,8 @@ const T = (o) => elDefaults(Object.assign({ type: 'text' }, o));
 const SH = (o) => elDefaults(Object.assign({ type: 'shape' }, o));
 const PT = (o) => elDefaults(Object.assign({ type: 'pattern' }, o));
 const IDEAS = [
-  { n: 'Baby’s first Christmas', make: () => ({ template: 'orn-round', rim: 1.4, rimStyle: 'double', els: [T({ text: 'BABY’S FIRST', font: 'Fredoka', size: 7, curve: 0.45, y: -24, spacing: 0.06 }), T({ text: 'Christmas', font: 'Pacifico', size: 12, y: -3, thicken: 0.15 }), T({ text: '2026', font: 'Fredoka', size: 8, y: 14, spacing: 0.1 }), SH({ shape: 'star', w: 7, h: 7, x: -20, y: 14 }), SH({ shape: 'star', w: 7, h: 7, x: 20, y: 14 }), SH({ shape: 'snowflake', w: 10, h: 10, y: 27 })] }) },
+  { n: 'Photo puzzle', make: () => { const key = sampleMoonKey(); return { template: 'pz-rect', rim: 0, margin: 0, els: [elDefaults({ type: 'image', img: key, name: 'Sample photo', mode: 'photo', cover: true, w: 178.7 })] }; } },
+  { n: 'Baby’s first Christmas', make: () => ({ template: 'orn-round', rim: 1.4, rimStyle: 'double', els: [T({ text: 'BABY’S FIRST', font: 'Fredoka', size: 7, curve: 0.45, y: -24, spacing: 0.06 }), T({ text: 'Christmas', font: 'Pacifico', size: 12, y: -3, thicken: 0.15 }), T({ text: THIS_YEAR, font: 'Fredoka', size: 8, y: 14, spacing: 0.1 }), SH({ shape: 'star', w: 7, h: 7, x: -20, y: 14 }), SH({ shape: 'star', w: 7, h: 7, x: 20, y: 14 }), SH({ shape: 'snowflake', w: 10, h: 10, y: 27 })] }) },
   { n: 'Family name ornament', make: () => ({ template: 'orn-bauble', rim: 1.6, els: [T({ text: 'The', font: 'Great Vibes', size: 9, y: -16, thicken: 0.2 }), T({ text: 'MILLERS', font: 'Bebas Neue', size: 15, y: 0, spacing: 0.08 }), T({ text: 'EST. 2018', font: 'Fredoka', size: 5.5, y: 13, spacing: 0.2 }), SH({ shape: 'holly', w: 14, h: 14, y: 24 })] }) },
   { n: 'Snowflake pattern', make: () => ({ template: 'orn-scallop', rim: 0, els: [PT({ pattern: 'snowflakes', size: 11, thick: 0.7, tone: 0.42 }), SH({ shape: 'circle', w: 46, h: 46 }), T({ text: 'Ava', font: 'Pacifico', size: 14, cut: true, y: -1 })] }) },
   { n: 'Three-color candy cane', make: () => ({ template: 'orn-round', rim: 1.6, accent: { on: true, color: '#c62828', td: 2.5, layers: 3 }, els: [PT({ pattern: 'stripes', size: 9, thick: 0.45, rot: 45, tone: 1 }), SH({ shape: 'circle', w: 52, h: 52, tone: 0.75 }), T({ text: 'JOY', font: 'Luckiest Guy', size: 16, cut: true })] }) },
@@ -4145,9 +4770,10 @@ async function init() {
   buildTemplateGrid(); buildAddPanel(); buildInspector(); buildDesignList();
   hist.last = snapshot(); updateUndoButtons();
   new ResizeObserver(() => resize2D()).observe(vp);
-  resize2D();
+  resize2D(); showPane(isPuzzle() ? 'settings' : 'templates');
+  if (location.hash === '#puzzle') { history.replaceState(null, '', location.pathname); if (!isPuzzle()) startPuzzle(); showPane('settings'); }
   if (document.fonts) document.fonts.ready.then(() => { textCache.clear(); effectCache.clear(); pieceCache.key = ''; baseCache.key = ''; invalidate(); });
-  window.__layerArt = { get S() { return S; }, buildModel, LACore, layerPlan, estimate, setView, TEMPLATES, IDEAS, applyIdea, chooseTemplate, renderPiece, exportOne, RES, isFull, pal, applyAutoPalette, setMode, pixelModel, pieceInfo, setTurn, applySizePreset, SIZE_PRESETS };
+  window.__layerArt = { get S() { return S; }, buildModel, LACore, layerPlan, estimate, setView, TEMPLATES, IDEAS, applyIdea, chooseTemplate, renderPiece, exportOne, RES, isFull, pal, applyAutoPalette, setMode, pixelModel, pieceInfo, setTurn, applySizePreset, SIZE_PRESETS, puzzleLayout, makePuzzle, setPuzzlePicture, startPuzzle, IMG, sampleMoonKey, sampleSunsetKey, drawBox, openBox, pieceOutlines, undo, redo, hist, puzzlePic };
 }
 init();
 
