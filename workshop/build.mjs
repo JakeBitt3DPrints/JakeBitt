@@ -1,9 +1,12 @@
 /* npm run build: bundles src/ into app.js + worker.js and refreshes the font list */
-import esbuild from 'esbuild'; import fs from 'fs';
+import esbuild from 'esbuild'; import fs from 'fs'; import crypto from 'crypto';
 const o = { bundle: true, minify: true, format: 'esm', target: ['es2022', 'safari16'], charset: 'utf8', legalComments: 'none', external: ['node:*', 'module', 'fs', 'path', 'url', 'crypto'], define: { 'process.env.NODE_ENV': '"production"' } };
 const D = 'data/fonts/', idx = []; const ORDER = ['Rounded', 'Bold', 'Clean', 'Serif', 'Script', 'Themed'];
 const CAT = { fredoka: 'Rounded', baloo: 'Rounded', nunito: 'Rounded', comfortaa: 'Rounded', sniglet: 'Rounded', lilita: 'Bold', titan: 'Bold', luckiest: 'Bold', chewy: 'Bold', bangers: 'Bold', archivo: 'Bold', anton: 'Bold', bebas: 'Bold', montserrat: 'Clean', oswald: 'Clean', righteous: 'Clean', robotoslab: 'Serif', playfair: 'Serif', abril: 'Serif', cinzel: 'Serif', lobster: 'Script', pacifico: 'Script', dancing: 'Script', satisfy: 'Script', greatvibes: 'Script', marker: 'Script', blackops: 'Themed', orbitron: 'Themed', pressstart: 'Themed', creepster: 'Themed' };
 for (const f of fs.readdirSync(D)) { if (f === 'index.json') continue; const j = JSON.parse(fs.readFileSync(D + f)); let x = 0, d = '', prev = ''; for (const ch of j.name) { const g = j.g[ch] || [300, '']; x += j.k[prev + ch] || 0; d += g[1].replace(/([MLQC])([^MLQCZ]*)/g, (_, c, a) => c + a.trim().split(/\s+/).map((v, i) => i % 2 ? Math.round((900 - v) / 10) : Math.round((+v + x) / 10)).join(' ')); x += g[0]; prev = ch; } idx.push({ id: j.id, name: j.name, cat: CAT[j.id], w: Math.round(x / 10), d }); }
 idx.sort((a, b) => ORDER.indexOf(a.cat) - ORDER.indexOf(b.cat) || a.name.localeCompare(b.name)); fs.writeFileSync(D + 'index.json', JSON.stringify(idx));
-await esbuild.build({ ...o, entryPoints: ['src/app.js'], outfile: 'app.js' }); await esbuild.build({ ...o, entryPoints: ['src/worker.js'], outfile: 'worker.js' });
+/* content hashes in the URLs, so an update is never mixed with cached old files */
+const tag = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
+await esbuild.build({ ...o, entryPoints: ['src/worker.js'], outfile: 'worker.js' }); await esbuild.build({ ...o, define: { ...o.define, WORKER_TAG: JSON.stringify(tag('worker.js')) }, entryPoints: ['src/app.js'], outfile: 'app.js' });
+fs.writeFileSync('index.html', fs.readFileSync('index.html', 'utf8').replace(/app\.css(\?v=\w+)?/, 'app.css?v=' + tag('app.css')).replace(/app\.js(\?v=\w+)?/, 'app.js?v=' + tag('app.js')));
 fs.copyFileSync('node_modules/manifold-3d/manifold.wasm', 'manifold.wasm'); for (const f of ['app.js', 'worker.js', 'manifold.wasm']) console.log(f, (fs.statSync(f).size / 1024 | 0) + ' KB');
